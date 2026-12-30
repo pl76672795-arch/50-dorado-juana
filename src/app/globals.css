@@ -6,21 +6,20 @@
   html {
     scroll-behavior: smooth;
     background-color: #fdfbf7;
-    color: #4a3b2c;
+    color: #241910;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     overflow-x: hidden;
     background:
-      radial-gradient(110% 60% at 50% 0%, rgba(236, 219, 184, 0.42) 0%, rgba(253, 251, 247, 0) 62%),
-      radial-gradient(80% 50% at 100% 32%, rgba(226, 203, 158, 0.24) 0%, rgba(253, 251, 247, 0) 65%),
-      radial-gradient(80% 50% at 0% 68%, rgba(235, 218, 186, 0.26) 0%, rgba(253, 251, 247, 0) 65%),
+      radial-gradient(110% 60% at 50% 0%, rgba(236, 219, 184, 0.45) 0%, rgba(253, 251, 247, 0) 62%),
+      radial-gradient(80% 50% at 100% 32%, rgba(226, 203, 158, 0.25) 0%, rgba(253, 251, 247, 0) 65%),
+      radial-gradient(80% 50% at 0% 68%, rgba(235, 218, 186, 0.28) 0%, rgba(253, 251, 247, 0) 65%),
       #fdfbf7;
   }
 }
 
-/* Typography helpers */
 .font-serif-editorial {
   font-family: 'Playfair Display', Georgia, serif;
 }
@@ -30,44 +29,45 @@
 }
 
 .font-sans-clean {
-  font-family: 'Montserrat', system-ui, sans-serif;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
-/* Metallic champagne-gold foil gradient text */
+/* Rich high-contrast metallic gold foil with luminous shine */
 .text-gold-foil {
   background: linear-gradient(
-    120deg,
-    #9f782c 0%,
-    #c9a24b 28%,
-    #e7cd8c 50%,
-    #b98e38 72%,
-    #8f6922 100%
+    115deg,
+    #634107 0%,
+    #9f7118 26%,
+    #dcb552 48%,
+    #8c6010 72%,
+    #583805 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmerGold 7s ease-in-out infinite;
+  filter: drop-shadow(0 1px 1.5px rgba(99, 65, 7, 0.2));
+  animation: shimmerGold 6.5s ease-in-out infinite;
 }
 
-/* Frosted pearl-ivory glass surface */
 .glass-ivory {
-  background: linear-gradient(155deg, rgba(255, 254, 251, 0.9) 0%, rgba(248, 242, 232, 0.78) 100%);
+  background: linear-gradient(155deg, rgba(255, 254, 252, 0.97) 0%, rgba(251, 246, 236, 0.92) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(200, 160, 74, 0.26);
+  border: 1.5px solid rgba(192, 145, 50, 0.42);
   box-shadow:
-    0 18px 42px -22px rgba(126, 94, 34, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 18px 42px -22px rgba(108, 76, 22, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .btn-gold-luxury {
-  background: linear-gradient(135deg, #b88c32 0%, #d4af55 48%, #b3862d 100%);
+  background: linear-gradient(135deg, #9c701b 0%, #cca03f 48%, #966a16 100%);
   background-size: 180% 180%;
   box-shadow:
-    0 12px 28px -10px rgba(164, 122, 39, 0.55),
-    inset 0 1px 1px rgba(255, 248, 226, 0.6);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    0 12px 28px -10px rgba(138, 97, 20, 0.6),
+    inset 0 1px 1px rgba(255, 248, 226, 0.65);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     background-position 0.4s ease;
 }
@@ -75,21 +75,20 @@
 .btn-gold-luxury:hover {
   background-position: 100% 50%;
   box-shadow:
-    0 16px 32px -10px rgba(164, 122, 39, 0.65),
-    inset 0 1px 1px rgba(255, 248, 226, 0.8);
+    0 16px 32px -10px rgba(138, 97, 20, 0.7),
+    inset 0 1px 1px rgba(255, 248, 226, 0.85);
 }
 
 .btn-gold-luxury:active {
   transform: scale(0.97);
 }
 
-/* Smooth GPU scroll reveal */
 .reveal-item {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.985);
+  transform: translate3d(0, 24px, 0) scale(0.985);
   transition:
-    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -98,17 +97,16 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Floating golden dust motes */
 @keyframes floatMote {
   0% {
     transform: translate3d(0, 0, 0) scale(0.8);
     opacity: 0;
   }
   20% {
-    opacity: 0.65;
+    opacity: 0.7;
   }
   80% {
-    opacity: 0.45;
+    opacity: 0.5;
   }
   100% {
     transform: translate3d(14px, -90px, 0) scale(1.15);
@@ -179,55 +177,6 @@
 
 .animate-bounce-soft {
   animation: bounceSoft 2.1s ease-in-out infinite;
-}
-
-
-/* Hand-drawn gold circle loop around day 23 */
-@keyframes drawGoldCircle {
-  0% {
-    stroke-dashoffset: 175;
-    opacity: 0.2;
-  }
-  8% {
-    opacity: 1;
-  }
-  42% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  82% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  96% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  100% {
-    stroke-dashoffset: 175;
-    opacity: 0;
-  }
-}
-
-@keyframes sparkleDay23 {
-  0%, 36%, 92%, 100% {
-    transform: scale(0.85);
-    opacity: 0;
-  }
-  46%, 76% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-}
-
-.gold-circle-stroke {
-  stroke-dasharray: 175;
-  stroke-dashoffset: 175;
-  animation: drawGoldCircle 3.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-}
-
-.day23-glow {
-  animation: sparkleDay23 3.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

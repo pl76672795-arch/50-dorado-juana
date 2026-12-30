@@ -46,7 +46,7 @@ export const metadata = {
         width: 1200,
         height: 630,
         type: 'image/jpeg',
-        alt: 'Sobre elegante en blanco perla y dorado con sello de cera 50 — Mis 50 Años, Juana, Cincuenta y fabulosa, Sábado 23 de enero 2027',
+        alt: 'Mis 50 Años — Juana · Sábado 23 de enero 2027',
       },
     ],
     type: 'website',
@@ -98,11 +98,11 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans-clean antialiased bg-[#FDFBF7] text-[#4A3B2C] selection:bg-[#E7D4A8] selection:text-[#4A3B2C]">
+      <body className="font-sans-clean antialiased bg-[#FDFBF7] text-[#241910] selection:bg-[#E7D4A8] selection:text-[#241910]">
         {children}
       </body>
     </html>
