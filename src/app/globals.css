@@ -13,9 +13,9 @@
   body {
     overflow-x: hidden;
     background:
-      radial-gradient(110% 60% at 50% 0%, rgba(236, 219, 184, 0.45) 0%, rgba(253, 251, 247, 0) 62%),
-      radial-gradient(80% 50% at 100% 32%, rgba(226, 203, 158, 0.25) 0%, rgba(253, 251, 247, 0) 65%),
-      radial-gradient(80% 50% at 0% 68%, rgba(235, 218, 186, 0.28) 0%, rgba(253, 251, 247, 0) 65%),
+      radial-gradient(120% 55% at 50% 0%, rgba(235, 214, 170, 0.5) 0%, rgba(253, 251, 247, 0) 60%),
+      radial-gradient(85% 45% at 100% 35%, rgba(226, 200, 148, 0.28) 0%, rgba(253, 251, 247, 0) 62%),
+      radial-gradient(85% 45% at 0% 70%, rgba(232, 210, 168, 0.3) 0%, rgba(253, 251, 247, 0) 62%),
       #fdfbf7;
   }
 }
@@ -32,22 +32,42 @@
   font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
 }
 
-/* Rich high-contrast metallic gold foil with luminous shine */
+/* Rich metallic gold foil text with subtle animated light sweep */
 .text-gold-foil {
   background: linear-gradient(
     115deg,
-    #634107 0%,
-    #9f7118 26%,
-    #dcb552 48%,
+    #5f3d06 0%,
+    #9f7118 24%,
+    #e6c364 48%,
     #8c6010 72%,
-    #583805 100%
+    #543504 100%
   );
-  background-size: 200% auto;
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 1.5px rgba(99, 65, 7, 0.2));
-  animation: shimmerGold 6.5s ease-in-out infinite;
+  filter: drop-shadow(0 1px 1.5px rgba(95, 61, 6, 0.22));
+  animation: shimmerGold 6s ease-in-out infinite;
+}
+
+/* Architectural champagne silk band (breaks box monotony) */
+.champagne-band {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 235, 211, 0.38) 0%,
+    rgba(244, 229, 198, 0.72) 50%,
+    rgba(246, 235, 211, 0.38) 100%
+  );
+  border-top: 1px solid rgba(192, 145, 50, 0.32);
+  border-bottom: 1px solid rgba(192, 145, 50, 0.32);
+}
+
+/* Rich antique-gold luxury banner for high-contrast countdown */
+.gold-luxe-band {
+  background: linear-gradient(135deg, #7d560f 0%, #b48526 48%, #734d0b 100%);
+  box-shadow:
+    0 22px 46px -22px rgba(95, 61, 6, 0.55),
+    inset 0 1px 0 rgba(255, 245, 216, 0.45);
 }
 
 .glass-ivory {
@@ -56,39 +76,69 @@
   -webkit-backdrop-filter: blur(14px);
   border: 1.5px solid rgba(192, 145, 50, 0.42);
   box-shadow:
-    0 18px 42px -22px rgba(108, 76, 22, 0.26),
+    0 18px 42px -22px rgba(108, 76, 22, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
+/* Luxury gold button with continuous diagonal light-sweep sheen */
 .btn-gold-luxury {
-  background: linear-gradient(135deg, #9c701b 0%, #cca03f 48%, #966a16 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #966a16 0%, #cca03f 48%, #8f6312 100%);
   background-size: 180% 180%;
   box-shadow:
-    0 12px 28px -10px rgba(138, 97, 20, 0.6),
-    inset 0 1px 1px rgba(255, 248, 226, 0.65);
+    0 12px 28px -10px rgba(138, 97, 20, 0.62),
+    inset 0 1px 1px rgba(255, 248, 226, 0.7);
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     background-position 0.4s ease;
 }
 
-.btn-gold-luxury:hover {
-  background-position: 100% 50%;
-  box-shadow:
-    0 16px 32px -10px rgba(138, 97, 20, 0.7),
-    inset 0 1px 1px rgba(255, 248, 226, 0.85);
+.btn-gold-luxury::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 250, 232, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-24deg);
+  animation: lightSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .btn-gold-luxury:active {
   transform: scale(0.97);
 }
 
+/* Motion design staggered hero choreography */
+@keyframes heroChoreo {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-stagger {
+  opacity: 0;
+  animation: heroChoreo 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth GPU scroll reveal */
 .reveal-item {
   opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.985);
+  transform: translate3d(0, 28px, 0) scale(0.98);
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -97,19 +147,29 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+@keyframes lightSweep {
+  0%,
+  55% {
+    left: -65%;
+  }
+  100% {
+    left: 145%;
+  }
+}
+
 @keyframes floatMote {
   0% {
     transform: translate3d(0, 0, 0) scale(0.8);
     opacity: 0;
   }
   20% {
-    opacity: 0.7;
+    opacity: 0.72;
   }
   80% {
     opacity: 0.5;
   }
   100% {
-    transform: translate3d(14px, -90px, 0) scale(1.15);
+    transform: translate3d(16px, -95px, 0) scale(1.18);
     opacity: 0;
   }
 }
@@ -129,20 +189,33 @@
   }
 }
 
+@keyframes spinUltraSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-luxury {
+  animation: spinUltraSlow 28s linear infinite;
+}
+
 @keyframes pulseHalo {
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.55;
+    opacity: 0.5;
   }
   50% {
-    transform: scale(1.12);
-    opacity: 0.95;
+    transform: scale(1.14);
+    opacity: 0.92;
   }
 }
 
 .animate-pulse-halo {
-  animation: pulseHalo 2.6s ease-in-out infinite;
+  animation: pulseHalo 2.8s ease-in-out infinite;
 }
 
 @keyframes eqBar {
@@ -179,19 +252,59 @@
   animation: bounceSoft 2.1s ease-in-out infinite;
 }
 
+@keyframes photoFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-photo-fade {
+  animation: photoFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal-item {
+  .reveal-item,
+  .hero-stagger {
     opacity: 1;
     transform: none;
+    animation: none;
     transition: none;
   }
   .gold-mote,
   .text-gold-foil,
   .animate-pulse-halo,
+  .animate-spin-luxury,
   .animate-bounce-soft,
+  .btn-gold-luxury::after,
   .eq-bar-1,
   .eq-bar-2,
   .eq-bar-3 {
     animation: none;
   }
+}
+
+/* Breathing golden halo for cover CTA button */
+@keyframes coverCtaGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(204, 160, 63, 0.45),
+      0 14px 32px -10px rgba(138, 97, 20, 0.68),
+      inset 0 1px 1px rgba(255, 248, 226, 0.75);
+  }
+  50% {
+    box-shadow:
+      0 0 0 11px rgba(204, 160, 63, 0),
+      0 18px 38px -8px rgba(138, 97, 20, 0.78),
+      inset 0 1px 1px rgba(255, 248, 226, 0.85);
+  }
+}
+
+.cover-cta-pulse {
+  animation: coverCtaGlow 2.6s ease-in-out infinite;
 }
