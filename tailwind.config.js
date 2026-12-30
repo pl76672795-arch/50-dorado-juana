@@ -4,9 +4,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['Georgia', 'serif'],
-        script: ['Brush Script MT', 'Segoe Script', 'cursive'],
-        sans: ['Arial', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-playfair)', 'Georgia', 'serif'],
+        script: ['var(--font-great-vibes)', 'Georgia', 'cursive'],
+        sans: ['var(--font-montserrat)', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -2,17 +2,198 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-  background-color: #fdfbf7;
-  color: #4a3b2c;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #fdfbf7;
+    color: #4a3b2c;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    background:
+      radial-gradient(110% 60% at 50% 0%, rgba(236, 219, 184, 0.42) 0%, rgba(253, 251, 247, 0) 62%),
+      radial-gradient(80% 50% at 100% 32%, rgba(226, 203, 158, 0.24) 0%, rgba(253, 251, 247, 0) 65%),
+      radial-gradient(80% 50% at 0% 68%, rgba(235, 218, 186, 0.26) 0%, rgba(253, 251, 247, 0) 65%),
+      #fdfbf7;
+  }
 }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+/* Typography helpers */
+.font-serif-editorial {
+  font-family: Georgia, "Times New Roman", serif;
 }
 
-.animate-float-slow {
-  animation: floatSlow 4.5s ease-in-out infinite;
+.font-script-luxury {
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+}
+
+.font-sans-clean {
+  font-family: Arial, system-ui, -apple-system, sans-serif;
+}
+
+/* Metallic champagne-gold foil gradient text */
+.text-gold-foil {
+  background: linear-gradient(
+    120deg,
+    #9f782c 0%,
+    #c9a24b 28%,
+    #e7cd8c 50%,
+    #b98e38 72%,
+    #8f6922 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerGold 7s ease-in-out infinite;
+}
+
+/* Frosted pearl-ivory glass surface */
+.glass-ivory {
+  background: linear-gradient(155deg, rgba(255, 254, 251, 0.9) 0%, rgba(248, 242, 232, 0.78) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(200, 160, 74, 0.26);
+  box-shadow:
+    0 18px 42px -22px rgba(126, 94, 34, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.btn-gold-luxury {
+  background: linear-gradient(135deg, #b88c32 0%, #d4af55 48%, #b3862d 100%);
+  background-size: 180% 180%;
+  box-shadow:
+    0 12px 28px -10px rgba(164, 122, 39, 0.55),
+    inset 0 1px 1px rgba(255, 248, 226, 0.6);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 0.4s ease;
+}
+
+.btn-gold-luxury:hover {
+  background-position: 100% 50%;
+  box-shadow:
+    0 16px 32px -10px rgba(164, 122, 39, 0.65),
+    inset 0 1px 1px rgba(255, 248, 226, 0.8);
+}
+
+.btn-gold-luxury:active {
+  transform: scale(0.97);
+}
+
+/* Smooth GPU scroll reveal */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Floating golden dust motes */
+@keyframes floatMote {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(14px, -90px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.gold-mote {
+  animation: floatMote var(--mote-dur, 11s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes shimmerGold {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes pulseHalo {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.95;
+  }
+}
+
+.animate-pulse-halo {
+  animation: pulseHalo 2.6s ease-in-out infinite;
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  animation: eqBar 0.85s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eqBar 0.65s ease-in-out 0.18s infinite;
+}
+.eq-bar-3 {
+  animation: eqBar 0.95s ease-in-out 0.34s infinite;
+}
+
+@keyframes bounceSoft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.animate-bounce-soft {
+  animation: bounceSoft 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .gold-mote,
+  .text-gold-foil,
+  .animate-pulse-halo,
+  .animate-bounce-soft,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3 {
+    animation: none;
+  }
 }

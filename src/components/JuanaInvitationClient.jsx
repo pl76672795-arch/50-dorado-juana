@@ -1,36 +1,60 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import {
   CalendarPlus,
   Car,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Copy,
   Gift,
   Heart,
   MapPin,
   MessageCircle,
+  Minus,
   Music,
   Navigation,
-  Pause,
-  Play,
+  Plus,
   Shirt,
   Sparkles,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 
 // Sábado 23 de enero de 2027, 9:30 p. m. hora Lima (UTC-5)
 const EVENT_TARGET_MS = Date.parse('2027-01-23T21:30:00-05:00');
+const ADDRESS_TEXT = 'Local de Recepciones Golden Twins, Av. José Granda 3174, San Martín de Porres, Lima';
 const MAPS_URL = 'https://maps.app.goo.gl/fbeqfGCj4bhm226B7';
-const WAZE_URL = 'https://waze.com/ul?q=Local%20Golden%20Twins%20Av%20Jose%20Granda%203174%20San%20Martin%20de%20Porres%20Lima&navigate=yes';
-const UBER_URL = 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=Av.%20Jos%C3%A9%20Granda%203174%2C%20San%20Mart%C3%ADn%20de%20Porres%2C%20Lima';
+const WAZE_URL =
+  'https://waze.com/ul?q=Local%20Golden%20Twins%20Av%20Jose%20Granda%203174%20San%20Martin%20de%20Porres%20Lima&navigate=yes';
+const UBER_URL =
+  'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=Av.%20Jos%C3%A9%20Granda%203174%2C%20San%20Mart%C3%ADn%20de%20Porres%2C%20Lima';
 const GCAL_URL =
   'https://calendar.google.com/calendar/render?action=TEMPLATE' +
   '&text=Mis+50+A%C3%B1os+%E2%80%94+Juana' +
   '&dates=20270124T023000Z/20270124T083000Z' +
   '&location=Local+Golden+Twins%2C+Av.+Jos%C3%A9+Granda+3174%2C+S.M.P.%2C+Lima' +
-  '&details=Celebraci%C3%B3n+de+los+50+a%C3%B1os+de+Juana.+Vestimenta+Elegante+(sin+dorado+ni+blanco).';
+  '&details=Celebraci%C3%B3n+de+los+50+a%C3%B1os+de+Juana.+Vestimenta+Elegante+(reservar+dorado+y+blanco+para+la+cumplea%C3%B1era).';
 const RSVP_WHATSAPP = '51988288855';
+const MAPS_EMBED_URL =
+  'https://maps.google.com/maps?q=Av.%20Jos%C3%A9%20Granda%203174%2C%20San%20Mart%C3%ADn%20de%20Porres%2C%20Lima&t=&z=16&ie=UTF8&iwloc=&output=embed';
+const CYP_WHATSAPP_URL =
+  'https://wa.me/51969277412?text=' +
+  encodeURIComponent(
+    'Hola CyP Invitaciones, vi la invitación digital de los 50 años de Juana y me gustaría cotizar una para mi evento.'
+  );
+
+const AMBIENT_MOTES = [
+  { left: '8%', top: '18%', size: 5, dur: '12s', delay: '0s' },
+  { left: '84%', top: '14%', size: 7, dur: '14s', delay: '1.5s' },
+  { left: '22%', top: '42%', size: 4, dur: '11s', delay: '3s' },
+  { left: '91%', top: '46%', size: 6, dur: '13s', delay: '0.8s' },
+  { left: '14%', top: '72%', size: 6, dur: '15s', delay: '2.2s' },
+  { left: '78%', top: '78%', size: 5, dur: '10s', delay: '4s' },
+];
 
 function getTimeLeft() {
   const diff = Math.max(0, EVENT_TARGET_MS - Date.now());
@@ -42,31 +66,251 @@ function getTimeLeft() {
   };
 }
 
+function GoldFiligreeDivider({ className = '' }) {
+  return (
+    <div className={`flex items-center justify-center gap-3 ${className}`} aria-hidden="true">
+      <span className="h-px w-12 bg-gradient-to-r from-transparent via-[#C8A04A]/70 to-[#C8A04A]" />
+      <svg
+        width="26"
+        height="14"
+        viewBox="0 0 26 14"
+        fill="none"
+        className="text-[#C8A04A] shrink-0"
+      >
+        <path
+          d="M13 1L16.2 7L13 13L9.8 7L13 1Z"
+          stroke="currentColor"
+          strokeWidth="1.1"
+          fill="rgba(200,160,74,0.18)"
+        />
+        <circle cx="3.5" cy="7" r="1.5" fill="currentColor" opacity="0.65" />
+        <circle cx="22.5" cy="7" r="1.5" fill="currentColor" opacity="0.65" />
+      </svg>
+      <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#C8A04A]/70 to-[#C8A04A]" />
+    </div>
+  );
+}
+
+function Reveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`reveal-item ${visible ? 'is-visible' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function launchGoldConfetti() {
+  if (typeof window === 'undefined') return;
+  const canvas = document.createElement('canvas');
+  canvas.style.position = 'fixed';
+  canvas.style.inset = '0';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '90';
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  const colors = ['#D4AF37', '#F2DFB2', '#C59B43', '#FFFDF8', '#E5C478'];
+  const particles = Array.from({ length: 58 }, () => ({
+    x: window.innerWidth * (0.2 + Math.random() * 0.6),
+    y: window.innerHeight * 0.62,
+    vx: (Math.random() - 0.5) * 9,
+    vy: -(Math.random() * 11 + 5),
+    size: Math.random() * 6 + 4,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    alpha: 1,
+  }));
+
+  let frame = 0;
+  function tick() {
+    frame += 1;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    let alive = false;
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.24;
+      p.vx *= 0.99;
+      p.rot += p.vrot;
+      if (frame > 50) p.alpha = Math.max(0, p.alpha - 0.024);
+      if (p.alpha > 0.02 && p.y < window.innerHeight + 20) {
+        alive = true;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+        ctx.restore();
+      }
+    }
+    if (alive && frame < 130) {
+      requestAnimationFrame(tick);
+    } else {
+      canvas.remove();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
 export default function JuanaInvitationClient({
-  hasIntroVideo = false,
-  hasCalendarVideo = false,
-  hasMusic = false,
-  photos = [],
+  hasIntroVideo,
+  hasCalendarVideo,
+  hasMusic,
+  photos,
 }) {
-  // 'cover' -> 'intro-video' (si existe portada-intro.mp4) -> 'main'
+  // Stages: 'cover' -> 'intro' -> 'main'
   const [stage, setStage] = useState('cover');
+  const [introFading, setIntroFading] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+  const [timeLeft, setTimeLeft] = useState(null);
+  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [showFloatingRsvp, setShowFloatingRsvp] = useState(true);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
-  // RSVP Form
-  const [guestName, setGuestName] = useState('');
-  const [attendance, setAttendance] = useState('asistire');
-  const [guestCount, setGuestCount] = useState('1');
-  const [wishMessage, setWishMessage] = useState('');
+  // RSVP interactive controls
+  const [attendance, setAttendance] = useState('si');
+  const [guests, setGuests] = useState(1);
+  const [, startTransition] = useTransition();
 
   const audioRef = useRef(null);
   const introVideoRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const rsvpSectionRef = useRef(null);
 
+  // React 19 useActionState for zero-jank RSVP submission
+  const [rsvpState, submitRsvpAction, isPending] = useActionState(async (_prev, formData) => {
+    const guestName = String(formData.get('guestName') || '').trim();
+    const status = String(formData.get('attendance') || 'si');
+    const count = Number(formData.get('guests') || 1);
+    const note = String(formData.get('guestNote') || '').trim();
+
+    if (!guestName) {
+      return {
+        ok: false,
+        error: 'Por favor escribe tu nombre y apellido para confirmar.',
+        whatsappUrl: '',
+        summary: null,
+      };
+    }
+
+    const lines = [
+      'Hola, confirmo respecto a los 50 años de Juana (Sábado 23 de enero de 2027):',
+      `Nombre: ${guestName}`,
+      `Asistencia: ${status === 'si' ? 'Sí asistiré' : 'No podré asistir'}`,
+    ];
+    if (status === 'si') {
+      lines.push(`Cantidad de personas: ${count}`);
+    }
+    if (note) {
+      lines.push(`Mensaje: ${note}`);
+    }
+
+    const whatsappUrl = `https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(
+      lines.join('\n')
+    )}`;
+
+    if (typeof window !== 'undefined') {
+      if (status === 'si') {
+        launchGoldConfetti();
+      }
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    return {
+      ok: true,
+      error: '',
+      whatsappUrl,
+      summary: { guestName, status, count, note },
+    };
+  }, { ok: false, error: '', whatsappUrl: '', summary: null });
+
+  const [optimisticSummary, setOptimisticSummary] = useOptimistic(rsvpState.summary);
+
+  // Live countdown timer
   useEffect(() => {
-    const timer = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
-    return () => clearInterval(timer);
+    setTimeLeft(getTimeLeft());
+    const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => clearInterval(id);
   }, []);
+
+  // Smooth GPU scroll progress hairline
+  useEffect(() => {
+    if (stage !== 'main') return;
+    let rafId = 0;
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+      rafId = 0;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateProgress();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [stage]);
+
+  // Hide floating RSVP pill when RSVP section is visible (zero overlap)
+  useEffect(() => {
+    if (stage !== 'main' || !rsvpSectionRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setShowFloatingRsvp(!entries[0]?.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(rsvpSectionRef.current);
+    return () => observer.disconnect();
+  }, [stage]);
 
   const startMusic = async () => {
     if (!hasMusic || !audioRef.current) return;
@@ -89,503 +333,851 @@ export default function JuanaInvitationClient({
     }
   };
 
-  const handleOpenInvitation = async () => {
-    await startMusic();
-    if (hasIntroVideo) {
-      setStage('intro-video');
+  const finishIntroSmoothly = () => {
+    setIntroFading(true);
+    setTimeout(() => {
+      startTransition(() => {
+        setStage('main');
+        setIntroFading(false);
+      });
+    }, 520);
+  };
+
+  const handleOpenInvitation = () => {
+    startMusic();
+    if (hasIntroVideo && introVideoRef.current) {
+      setStage('intro');
+      const vid = introVideoRef.current;
+      vid.currentTime = 0;
+      vid.play().catch(() => {
+        finishIntroSmoothly();
+      });
     } else {
-      setStage('main');
+      startTransition(() => setStage('main'));
     }
   };
 
-  const handleSkipIntro = () => {
-    if (introVideoRef.current) {
-      introVideoRef.current.pause();
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(ADDRESS_TEXT);
+      setCopiedAddress(true);
+      setTimeout(() => setCopiedAddress(false), 2400);
+    } catch {
+      setCopiedAddress(false);
     }
-    setStage('main');
   };
 
-  const handleRsvpSubmit = (e) => {
-    e.preventDefault();
-    const cleanName = guestName.trim();
-    if (!cleanName) return;
-    const statusText =
-      attendance === 'asistire'
-        ? `Sí asistiré (${guestCount} ${Number(guestCount) === 1 ? 'persona' : 'personas'})`
-        : 'Lamentablemente no podré asistir';
-    const lines = [
-      'Hola, confirmo mi asistencia a los 50 años de Juana:',
-      `- Nombre: ${cleanName}`,
-      `- Respuesta: ${statusText}`,
-      wishMessage.trim() ? `- Mensaje: ${wishMessage.trim()}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-    const url = `https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(lines)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+  const handleFormAction = (formData) => {
+    const guestName = String(formData.get('guestName') || '').trim();
+    if (guestName) {
+      setOptimisticSummary({
+        guestName,
+        status: attendance,
+        count: guests,
+        note: String(formData.get('guestNote') || '').trim(),
+      });
+    }
+    submitRsvpAction(formData);
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#4A3B2C]">
+    <div className="relative min-h-screen text-[#4A3B2C]">
+      {/* Background music element */}
       {hasMusic && (
-        <audio ref={audioRef} src="/media/musica.mp3" loop preload="auto" />
+        <audio ref={audioRef} src="/media/musica.mp3" loop preload="auto" playsInline />
       )}
 
-      {/* 1. PORTADA DE INICIO ("ABRE LA INVITACIÓN") */}
-      {stage === 'cover' && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F4ECE0]">
+      {/* ============================================================
+          STAGE 1 & 2: SEAMLESS COVER + OPENING DOORS (ZERO BLANK FLASH)
+         ============================================================ */}
+      {stage !== 'main' && (
+        <section
+          aria-label="Portada de invitación"
+          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#F7F1E6] transition-opacity duration-500 ${
+            introFading ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          {/* Base cover image stays mounted underneath so there is NEVER a blank cream flash */}
           <img
             src="/media/portada-fallback.jpg"
-            alt="Mis 50 Años — Juana"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            alt="Mis 50 Años — Juana · Cincuenta y fabulosa"
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FDFBF7]/15 via-transparent to-[#EFE4D2]/85" />
 
-          <div className="relative z-10 mt-auto mb-12 flex flex-col items-center px-6 text-center">
-            <p className="mb-3 rounded-full border border-[#C8A04A]/50 bg-[#FDFBF7]/90 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8B6914] shadow-sm backdrop-blur-sm">
-              Sábado 23 de Enero · 2027
-            </p>
+          {/* Preloaded intro doors video layered seamlessly over the cover */}
+          {hasIntroVideo && (
+            <video
+              ref={introVideoRef}
+              src="/media/portada-intro.mp4"
+              poster="/media/portada-fallback.jpg"
+              preload="auto"
+              playsInline
+              muted
+              onCanPlay={() => setVideoReady(true)}
+              onEnded={finishIntroSmoothly}
+              onError={finishIntroSmoothly}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                stage === 'intro' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            />
+          )}
+
+          {/* Warm golden light bloom as intro finishes */}
+          <div
+            className={`pointer-events-none absolute inset-0 bg-[#FFF9EC] transition-opacity duration-500 ${
+              introFading ? 'opacity-90' : 'opacity-0'
+            }`}
+          />
+
+          {/* Cover overlay CTA */}
+          {stage === 'cover' && (
+            <div className="relative z-10 flex h-full w-full max-w-md flex-col items-center justify-end px-6 pb-10 pt-8">
+              <div className="w-full rounded-[28px] bg-gradient-to-t from-[#FDFBF7]/95 via-[#FDFBF7]/85 to-transparent px-5 pb-4 pt-8 text-center backdrop-blur-[2px]">
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF8]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-[#8E6A26] uppercase shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-[#C8A04A]" />
+                  Sábado 23 de Enero · 2027
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleOpenInvitation}
+                  className="btn-gold-luxury group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-8 py-4 text-sm font-semibold tracking-[0.2em] text-[#FFFDF9] uppercase"
+                >
+                  <Sparkles className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12" />
+                  <span>Abrir Invitación</span>
+                </button>
+
+                <p className="mt-3 text-[11px] font-medium tracking-wide text-[#7A664D]">
+                  {videoReady || !hasIntroVideo
+                    ? 'Toca para abrir con música y animación'
+                    : 'Preparando tu invitación...'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Skip button during intro doors */}
+          {stage === 'intro' && (
             <button
               type="button"
-              onClick={handleOpenInvitation}
-              className="animate-float-slow inline-flex items-center gap-2.5 rounded-full border border-[#E6C97A] bg-gradient-to-r from-[#B8892D] via-[#D4AF37] to-[#B8892D] px-8 py-4 text-sm font-bold uppercase tracking-[0.18em] text-[#FDFBF7] shadow-[0_12px_35px_rgba(184,137,45,0.45)] transition hover:scale-105 active:scale-95"
+              onClick={finishIntroSmoothly}
+              className="fixed right-5 top-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/45 bg-[#FFFDF8]/90 px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-[#6E5324] uppercase shadow-md backdrop-blur-md transition active:scale-95"
             >
-              <Sparkles className="h-4 w-4" />
-              <span>Abrir Invitación</span>
+              <span>Saltar</span>
+              <X className="h-3.5 w-3.5" />
             </button>
-          </div>
-        </div>
+          )}
+        </section>
       )}
 
-      {/* 2. VIDEO INTRO ANIMADO CON FLOW + BOTÓN "SALTAR" ARRIBA */}
-      {stage === 'intro-video' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F4ECE0]">
-          <video
-            ref={introVideoRef}
-            src="/media/portada-intro.mp4"
-            autoPlay
-            playsInline
-            muted={!hasMusic}
-            onEnded={() => setStage('main')}
-            onError={() => setStage('main')}
-            className="h-full w-full object-cover"
-          />
-          <button
-            type="button"
-            onClick={handleSkipIntro}
-            className="fixed right-4 top-4 z-50 inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/60 bg-[#FDFBF7]/90 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#6B4F12] shadow-lg backdrop-blur-md transition hover:bg-[#FDFBF7]"
-          >
-            <span>Saltar</span>
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* 3. CONTENIDO PRINCIPAL DE LA INVITACIÓN */}
+      {/* ============================================================
+          STAGE 3: ULTRA-FLUID LUXURY EDITORIAL INVITATION
+         ============================================================ */}
       {stage === 'main' && (
-        <main className="mx-auto max-w-lg px-4 pb-24 pt-6">
-          {/* Botón flotante música */}
+        <main className="relative mx-auto min-h-screen max-w-lg overflow-hidden pb-28">
+          {/* Top golden scroll-progress hairline */}
+          <div className="fixed left-0 right-0 top-0 z-40 h-[3px] bg-[#E8DCC4]/40">
+            <div
+              ref={progressBarRef}
+              className="h-full origin-left bg-gradient-to-r from-[#B88C32] via-[#E3C67A] to-[#B88C32]"
+              style={{ transform: 'scaleX(0)' }}
+            />
+          </div>
+
+          {/* Ambient floating golden dust motes */}
+          <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+            {AMBIENT_MOTES.map((m, idx) => (
+              <span
+                key={idx}
+                className="gold-mote absolute rounded-full bg-gradient-to-br from-[#F2DFB0] to-[#C8A04A] blur-[0.6px]"
+                style={{
+                  left: m.left,
+                  top: m.top,
+                  width: `${m.size}px`,
+                  height: `${m.size}px`,
+                  '--mote-dur': m.dur,
+                  '--mote-delay': m.delay,
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Sleek top-right floating music disc (never covers reading area) */}
           {hasMusic && (
             <button
               type="button"
               onClick={toggleMusic}
-              className="fixed bottom-5 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-[#FDFBF7]/95 px-3.5 py-2 text-xs font-semibold text-[#6B4F12] shadow-lg backdrop-blur-md transition hover:scale-105"
               aria-label={musicPlaying ? 'Pausar música' : 'Reproducir música'}
+              className="fixed right-4 top-4 z-40 flex items-center gap-2 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8]/90 px-3.5 py-2 text-[#7A5B22] shadow-[0_8px_24px_-8px_rgba(126,94,34,0.35)] backdrop-blur-md transition active:scale-95"
             >
-              {musicPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <Music className="h-3.5 w-3.5 text-[#B8892D]" />
-              <span className="hidden sm:inline">A Thousand Years</span>
+              {musicPlaying ? (
+                <>
+                  <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+                    <span className="eq-bar-1 h-full w-[2.5px] origin-bottom rounded-full bg-[#C8A04A]" />
+                    <span className="eq-bar-2 h-full w-[2.5px] origin-bottom rounded-full bg-[#B58932]" />
+                    <span className="eq-bar-3 h-full w-[2.5px] origin-bottom rounded-full bg-[#D8B460]" />
+                  </span>
+                  <Volume2 className="h-3.5 w-3.5 text-[#A47A27]" />
+                </>
+              ) : (
+                <>
+                  <Music className="h-3.5 w-3.5 text-[#9C7830]" />
+                  <VolumeX className="h-3.5 w-3.5 text-[#9C7830]/75" />
+                </>
+              )}
             </button>
           )}
 
-          {/* Botón flotante Confirmar */}
+          {/* Smart bottom-right RSVP pill — automatically fades out when RSVP is on screen */}
           <a
             href="#confirmar"
-            className="fixed bottom-5 right-4 z-40 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#B8892D] to-[#D4AF37] px-4 py-2.5 text-xs font-bold text-[#FDFBF7] shadow-lg transition hover:scale-105"
+            className={`btn-gold-luxury fixed bottom-5 right-4 z-40 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-[#FFFDF9] uppercase transition-all duration-300 ${
+              showFloatingRsvp
+                ? 'translate-y-0 opacity-100'
+                : 'pointer-events-none translate-y-4 opacity-0'
+            }`}
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>Confirmar</span>
           </a>
 
-          {/* HERO EDITORIAL */}
-          <section className="relative overflow-hidden rounded-[2rem] border border-[#E6D7BC] bg-gradient-to-b from-[#FAF5EB] via-[#FDFBF7] to-[#F5ECDC] p-6 text-center shadow-[0_14px_40px_rgba(163,128,62,0.12)]">
-            <div className="mx-auto mb-5 overflow-hidden rounded-3xl border border-[#E5D3B3] shadow-md">
-              <img
-                src="/media/portada-fallback.jpg"
-                alt="Mis 50 Años — Juana"
-                className="aspect-[9/13] w-full object-cover"
-              />
-            </div>
-
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#9A7422]">
-              Mis 50 Años
-            </p>
-            <h1 className="mt-1 font-script text-6xl text-[#B8892D]">Juana</h1>
-            <p className="mt-1 font-serif text-lg italic text-[#7A5E2B]">
-              Cincuenta y fabulosa
-            </p>
-
-            <div className="mx-auto my-5 h-px w-24 bg-gradient-to-r from-transparent via-[#C8A04A] to-transparent" />
-
-            <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#5C4936]">
-              Hay momentos en la vida que son especiales por sí solos. Pero compartirlos con los que más quiero los convierte en inolvidables.
-            </p>
-            <p className="mx-auto mt-3 max-w-sm font-serif text-base italic text-[#7A5E2B]">
-              Acompáñame a celebrar medio siglo de juventud acumulada, tú eres parte importante de esta historia.
-            </p>
-
-            <div className="mt-6 rounded-2xl border border-[#E6D7BC] bg-[#FDFBF7]/90 px-4 py-3.5">
-              <p className="text-xs font-medium leading-relaxed text-[#6E563B]">
-                Esposo, papá e hija, se complacen en invitarlos a la celebración de sus 50 años.
-              </p>
-            </div>
-          </section>
-
-          {/* CUENTA REGRESIVA */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-gradient-to-br from-[#F7EFE1] to-[#FDFBF7] p-6 text-center shadow-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-              Falta muy poco
-            </p>
-            <h2 className="mt-1 font-serif text-xl font-semibold text-[#4A3B2C]">
-              Sábado 23 de Enero · 2027
-            </h2>
-            <p className="text-xs text-[#7B654C]">9:30 p. m.</p>
-
-            <div className="mt-5 grid grid-cols-4 gap-2.5">
-              {[
-                { label: 'Días', value: timeLeft.days },
-                { label: 'Horas', value: timeLeft.hours },
-                { label: 'Min', value: timeLeft.minutes },
-                { label: 'Seg', value: timeLeft.seconds },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl border border-[#E5D3B3] bg-[#FDFBF7] px-2 py-3 shadow-inner"
-                >
-                  <div className="font-serif text-2xl font-bold text-[#9A7422]">
-                    {String(item.value).padStart(2, '0')}
-                  </div>
-                  <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#7B654C]">
-                    {item.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* CALENDARIO ANIMADO (FLOW) */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-[#FDFBF7] p-5 text-center shadow-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-              Reserva la fecha
-            </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-              Enero 2027
-            </h2>
-
-            <div className="mt-4 overflow-hidden rounded-3xl border border-[#E5D3B3] bg-[#F5ECDC] shadow-md">
-              {hasCalendarVideo ? (
-                <video
-                  src="/media/calendario-enero-2027.mp4"
-                  poster="/media/calendario-fallback.jpg"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full object-cover"
+          {/* --------------------------------------------------------
+              1. GRAND EDITORIAL HERO (NO DUPLICATE BALLOON POSTER)
+             -------------------------------------------------------- */}
+          <header className="relative z-10 px-5 pb-10 pt-14 text-center">
+            <Reveal>
+              {/* Sculpted 50 Monogram Crest */}
+              <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center">
+                <span
+                  className="animate-pulse-halo absolute inset-0 rounded-full border border-[#C8A04A]/45 bg-[#F7EEDB]/60"
+                  aria-hidden="true"
                 />
-              ) : (
-                <img
-                  src="/media/calendario-fallback.jpg"
-                  alt="Calendario Enero 2027 — Sábado 23"
-                  className="w-full object-cover"
-                />
-              )}
-            </div>
-
-            <a
-              href={GCAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#C8A04A] bg-[#FAF3E4] px-5 py-2.5 text-xs font-bold text-[#7A5915] transition hover:bg-[#C8A04A] hover:text-[#FDFBF7]"
-            >
-              <CalendarPlus className="h-4 w-4" />
-              <span>Agendar en Google Calendar</span>
-            </a>
-          </section>
-
-          {/* LUGAR Y CÓMO LLEGAR */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-gradient-to-b from-[#FAF5EB] to-[#FDFBF7] p-6 text-center shadow-sm">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#DFC690] bg-[#FDFBF7] text-[#B8892D]">
-              <MapPin className="h-5 w-5" />
-            </div>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-              Recepción
-            </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-              Local Golden Twins
-            </h2>
-            <p className="mt-1.5 text-sm text-[#6B5640]">
-              Av. José Granda 3174 – San Martín de Porres (S.M.P.)
-            </p>
-            <p className="mt-1 text-xs font-semibold text-[#9A7422]">
-              Sábado 23 de enero de 2027 · 9:30 p. m.
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-              <a
-                href={MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#B8892D] to-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#FDFBF7] shadow-sm transition hover:opacity-90"
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                <span>Ver en Google Maps</span>
-              </a>
-              <a
-                href={WAZE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B46A] bg-[#FDFBF7] px-4 py-2.5 text-xs font-bold text-[#6E521A] transition hover:bg-[#FAF1DF]"
-              >
-                <Navigation className="h-3.5 w-3.5" />
-                <span>Waze</span>
-              </a>
-              <a
-                href={UBER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B46A] bg-[#FDFBF7] px-4 py-2.5 text-xs font-bold text-[#6E521A] transition hover:bg-[#FAF1DF]"
-              >
-                <Car className="h-3.5 w-3.5" />
-                <span>Ir en Uber</span>
-              </a>
-            </div>
-          </section>
-
-          {/* ITINERARIO */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-[#FDFBF7] p-6 shadow-sm">
-            <div className="text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-                Programa de la noche
-              </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-                Itinerario
-              </h2>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {[
-                { time: '9:30 p. m.', title: 'Recepción', desc: 'Bienvenida a familiares y amigos en el local.' },
-                { time: '10:30 p. m.', title: 'Ceremonia', desc: 'Palabras especiales y celebración de los 50 años.' },
-              ].map((step) => (
-                <div
-                  key={step.time}
-                  className="flex items-center gap-4 rounded-2xl border border-[#EDE1CA] bg-[#FAF6EE] px-4 py-3.5"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DFC690] bg-[#FDFBF7] text-[#B8892D]">
-                    <Clock className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#9A7422]">
-                      {step.time}
-                    </p>
-                    <h3 className="font-serif text-base font-semibold text-[#4A3B2C]">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs text-[#6E563B]">{step.desc}</p>
-                  </div>
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-[#C8A04A]/65 bg-gradient-to-br from-[#FFFDF9] via-[#FAF2E1] to-[#EFE0BE] shadow-inner">
+                  <span className="font-serif-editorial text-2xl font-semibold tracking-tight text-[#9B7224]">
+                    50
+                  </span>
                 </div>
-              ))}
-            </div>
-          </section>
+              </div>
 
-          {/* CÓDIGO DE VESTIMENTA */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-gradient-to-br from-[#FAF3E4] to-[#FDFBF7] p-6 text-center shadow-sm">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#DFC690] bg-[#FDFBF7] text-[#B8892D]">
-              <Shirt className="h-5 w-5" />
-            </div>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-              Código de Vestimenta
-            </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-              Elegante
-            </h2>
-            <div className="mt-4 rounded-2xl border border-[#E2C98F] bg-[#FDFBF7] px-4 py-3 text-xs leading-relaxed text-[#6E521A]">
-              Con mucho cariño, reservamos los colores <strong>dorado y blanco</strong> exclusivamente para la cumpleañera.
-            </div>
-          </section>
-
-          {/* DETALLES Y REGALOS (PRESENCIAL) */}
-          <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-[#FDFBF7] p-6 text-center shadow-sm">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#DFC690] bg-[#FAF3E4] text-[#B8892D]">
-              <Gift className="h-5 w-5" />
-            </div>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-              Presentes
-            </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-              Mesa de Regalos
-            </h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#5C4936]">
-              Tu presencia es mi mejor regalo; si deseas tener un detalle especial, contaremos con un espacio para presentes en el local.
-            </p>
-          </section>
-
-          {/* GALERÍA DE FOTOS (SE ACTIVA AUTOMÁTICAMENTE AL SUBIR FOTOS A /public/fotos/) */}
-          {photos.length > 0 && (
-            <section className="mt-6 rounded-[2rem] border border-[#E6D7BC] bg-[#FDFBF7] p-6 text-center shadow-sm">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-                Recuerdos
+              <p className="text-[11px] font-semibold tracking-[0.34em] text-[#9E782F] uppercase">
+                Mis 50 Años
               </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-                Galería de Fotos
+
+              <h1 className="font-script-luxury text-gold-foil mt-2 text-7xl leading-none sm:text-8xl">
+                Juana
+              </h1>
+
+              <p className="font-serif-editorial mt-2 text-xl italic tracking-wide text-[#7A6142]">
+                Cincuenta y fabulosa
+              </p>
+
+              <GoldFiligreeDivider className="my-6" />
+
+              {/* Bespoke luxury envelope art showcase */}
+              <div className="mx-auto overflow-hidden rounded-[26px] border border-[#C8A04A]/35 bg-[#FFFDF8] p-2 shadow-[0_22px_50px_-24px_rgba(126,94,34,0.35)]">
+                <div className="overflow-hidden rounded-[20px]">
+                  <img
+                    src="/og-portada.jpg?v=3"
+                    alt="Sobre elegante de invitación — Mis 50 Años, Juana"
+                    className="h-auto w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Date strip */}
+              <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF9]/85 px-5 py-2 text-xs font-medium tracking-[0.16em] text-[#6B5232] uppercase shadow-sm">
+                <span>Sábado 23 de Enero</span>
+                <span className="text-[#C8A04A]">•</span>
+                <span>2027</span>
+                <span className="text-[#C8A04A]">•</span>
+                <span>9:30 p. m.</span>
+              </div>
+
+              <div className="mt-7 flex flex-col items-center gap-1 text-[10px] font-medium tracking-[0.24em] text-[#9A805B] uppercase">
+                <span>Desliza para descubrir</span>
+                <ChevronDown className="animate-bounce-soft h-4 w-4 text-[#C8A04A]" />
+              </div>
+            </Reveal>
+          </header>
+
+          {/* --------------------------------------------------------
+              2. DEDICATORIA & ANFITRIONES
+             -------------------------------------------------------- */}
+          <section className="relative z-10 px-5 py-6">
+            <Reveal>
+              <div className="glass-ivory relative overflow-hidden rounded-[30px] px-7 py-9 text-center">
+                <span
+                  className="font-serif-editorial pointer-events-none absolute left-5 top-2 text-7xl leading-none text-[#C8A04A]/18 select-none"
+                  aria-hidden="true"
+                >
+                  “
+                </span>
+
+                <p className="relative text-[15px] leading-relaxed text-[#5C4936]">
+                  Hay momentos en la vida que son especiales por sí solos. Pero compartirlos con
+                  los que más quiero los convierte en inolvidables.
+                </p>
+
+                <p className="font-serif-editorial relative mt-4 text-[18px] italic leading-relaxed text-[#4A3B2C]">
+                  Acompáñame a celebrar medio siglo de juventud acumulada, tú eres parte importante
+                  de esta historia.
+                </p>
+
+                <GoldFiligreeDivider className="my-6" />
+
+                <div className="rounded-2xl border border-[#C8A04A]/28 bg-gradient-to-r from-[#FAF3E6]/90 via-[#FFFDF8] to-[#FAF3E6]/90 px-5 py-4">
+                  <p className="text-[10px] font-semibold tracking-[0.26em] text-[#9E782F] uppercase">
+                    Con todo cariño
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#5A4632]">
+                    Esposo, papá e hija, se complacen en invitarlos a la celebración de sus 50
+                    años.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              3. CUENTA REGRESIVA (CHAMPAGNE GLASS TILES)
+             -------------------------------------------------------- */}
+          <section className="relative z-10 px-5 py-6 text-center">
+            <Reveal>
+              <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                Falta muy poco
+              </p>
+              <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">
+                Cuenta Regresiva
               </h2>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {photos.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setLightboxPhoto(src)}
-                    className="overflow-hidden rounded-2xl border border-[#E5D3B3] bg-[#F5ECDC] transition hover:scale-[1.02]"
+              <p className="mt-1 text-xs tracking-wide text-[#846C4F]">
+                Sábado 23 de enero de 2027 · 9:30 p. m.
+              </p>
+
+              <div className="mt-6 grid grid-cols-4 gap-2.5">
+                {[
+                  { label: 'Días', value: timeLeft ? String(timeLeft.days).padStart(2, '0') : '--' },
+                  {
+                    label: 'Horas',
+                    value: timeLeft ? String(timeLeft.hours).padStart(2, '0') : '--',
+                  },
+                  {
+                    label: 'Min',
+                    value: timeLeft ? String(timeLeft.minutes).padStart(2, '0') : '--',
+                  },
+                  {
+                    label: 'Seg',
+                    value: timeLeft ? String(timeLeft.seconds).padStart(2, '0') : '--',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="glass-ivory relative overflow-hidden rounded-2xl px-2 py-4"
                   >
-                    <img
-                      src={src}
-                      alt={`Recuerdo ${idx + 1} de Juana`}
-                      className="aspect-square w-full object-cover"
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#D8B460] to-transparent"
+                      aria-hidden="true"
                     />
-                  </button>
+                    <div className="font-serif-editorial text-3xl font-semibold tabular-nums text-[#8F6820]">
+                      {item.value}
+                    </div>
+                    <div className="mt-1 text-[10px] font-semibold tracking-[0.2em] text-[#8B7356] uppercase">
+                      {item.label}
+                    </div>
+                  </div>
                 ))}
               </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              4. RESERVA LA FECHA — CALENDARIO LIMPIO ENERO 2027
+             -------------------------------------------------------- */}
+          <section className="relative z-10 px-5 py-6 text-center">
+            <Reveal>
+              <div className="glass-ivory rounded-[30px] px-5 py-8">
+                <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                  Reserva la fecha
+                </p>
+                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">Enero 2027</h2>
+
+                <div className="relative mx-auto mt-5 max-w-[340px] overflow-hidden rounded-[22px] border border-[#C8A04A]/35 bg-[#FBF7F0] shadow-[0_18px_40px_-20px_rgba(126,94,34,0.3)]">
+                  {hasCalendarVideo ? (
+                    <video
+                      src="/media/calendario-enero-2027.mp4"
+                      poster="/media/calendario-fallback.jpg"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="block h-auto w-full"
+                    />
+                  ) : (
+                    <img
+                      src="/media/calendario-fallback.jpg"
+                      alt="Calendario Enero 2027 con el sábado 23 encerrado en dorado"
+                      className="block h-auto w-full"
+                    />
+                  )}
+                </div>
+
+                <a
+                  href={GCAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-[#C8A04A]/55 bg-[#FFFDF8] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#7A5920] uppercase shadow-sm transition hover:bg-[#FAF1DE] active:scale-95"
+                >
+                  <CalendarPlus className="h-4 w-4 text-[#B98E38]" />
+                  <span>Agendar en Google Calendar</span>
+                </a>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              5. RECEPCIÓN & CÓMO LLEGAR (LOCAL GOLDEN TWINS)
+             -------------------------------------------------------- */}
+          <section className="relative z-10 px-5 py-6 text-center">
+            <Reveal>
+              <div className="glass-ivory rounded-[30px] px-6 py-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-gradient-to-br from-[#FFFDF8] to-[#F3E5C5] text-[#9E7628] shadow-sm">
+                  <MapPin className="h-5 w-5" />
+                </div>
+
+                <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                  Recepción
+                </p>
+                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">
+                  Local Golden Twins
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#6B5742]">
+                  Av. José Granda 3174 — San Martín de Porres (S.M.P.)
+                </p>
+                <p className="mt-1 text-xs font-semibold tracking-[0.12em] text-[#9C762D] uppercase">
+                  Sábado 23 de enero de 2027 · 9:30 p. m.
+                </p>
+
+                {/* Mapa interactivo de Google Maps */}
+                <div className="mt-5 overflow-hidden rounded-[22px] border border-[#C8A04A]/35 bg-[#F7F1E6] shadow-inner">
+                  <iframe
+                    title="Mapa de Local Golden Twins — Av. José Granda 3174, San Martín de Porres"
+                    src={MAPS_EMBED_URL}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-52 w-full border-0"
+                    allowFullScreen
+                  />
+                </div>
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <a
+                    href={MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-gold-luxury inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-[#FFFDF9] uppercase"
+                  >
+                    <MapPin className="h-4 w-4" />
+                    <span>Abrir en Google Maps</span>
+                  </a>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <a
+                      href={WAZE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8] px-4 py-3 text-xs font-semibold text-[#6F5325] transition hover:bg-[#FAF1DE] active:scale-95"
+                    >
+                      <Navigation className="h-3.5 w-3.5 text-[#B98E38]" />
+                      <span>Ir con Waze</span>
+                    </a>
+
+                    <a
+                      href={UBER_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8] px-4 py-3 text-xs font-semibold text-[#6F5325] transition hover:bg-[#FAF1DE] active:scale-95"
+                    >
+                      <Car className="h-3.5 w-3.5 text-[#B98E38]" />
+                      <span>Pedir Uber</span>
+                    </a>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    className="mt-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#8B6B32] transition hover:text-[#6B4E1C]"
+                  >
+                    {copiedAddress ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#8E6A26]" />
+                        <span>¡Dirección copiada al portapapeles!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copiar dirección exacta</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              6. PROGRAMA DE LA NOCHE (ILLUMINATED VERTICAL TIMELINE)
+             -------------------------------------------------------- */}
+          <section className="relative z-10 px-5 py-6">
+            <Reveal>
+              <div className="glass-ivory rounded-[30px] px-6 py-8">
+                <div className="text-center">
+                  <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                    Programa de la noche
+                  </p>
+                  <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">Itinerario</h2>
+                </div>
+
+                <div className="relative mt-7 pl-9">
+                  {/* Vertical golden thread */}
+                  <div
+                    className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-gradient-to-b from-[#D9B664] via-[#C8A04A] to-[#D9B664]/30"
+                    aria-hidden="true"
+                  />
+
+                  <div className="space-y-6">
+                    {[
+                      {
+                        time: '9:30 P. M.',
+                        title: 'Recepción',
+                        desc: 'Bienvenida a familiares y amigos en Local Golden Twins.',
+                      },
+                      {
+                        time: '10:30 P. M.',
+                        title: 'Ceremonia',
+                        desc: 'Palabras especiales, brindis y celebración por los 50 años de Juana.',
+                      },
+                    ].map((step) => (
+                      <div key={step.title} className="relative">
+                        <span
+                          className="absolute -left-9 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#C8A04A]/60 bg-[#FFFDF8] text-[#9E7628] shadow-sm"
+                          aria-hidden="true"
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                        </span>
+                        <div className="rounded-2xl border border-[#C8A04A]/22 bg-[#FFFDF9]/85 px-4 py-3.5">
+                          <span className="text-[11px] font-semibold tracking-[0.2em] text-[#A27A2C] uppercase">
+                            {step.time}
+                          </span>
+                          <h3 className="font-serif-editorial mt-0.5 text-xl text-[#4A3B2C]">
+                            {step.title}
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-[#6E5942]">{step.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              7. CÓDIGO DE VESTIMENTA & MESA DE REGALOS
+             -------------------------------------------------------- */}
+          <section className="relative z-10 space-y-5 px-5 py-6 text-center">
+            <Reveal>
+              <div className="glass-ivory rounded-[30px] px-6 py-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-gradient-to-br from-[#FFFDF8] to-[#F3E5C5] text-[#9E7628] shadow-sm">
+                  <Shirt className="h-5 w-5" />
+                </div>
+
+                <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                  Código de vestimenta
+                </p>
+                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">Elegante</h2>
+
+                <div className="mt-4 rounded-2xl border border-[#C8A04A]/25 bg-[#FAF3E6]/75 px-4 py-3.5">
+                  <p className="text-sm leading-relaxed text-[#5C4936]">
+                    Con mucho cariño, reservamos los colores{' '}
+                    <strong className="font-semibold text-[#8E6620]">dorado</strong> y{' '}
+                    <strong className="font-semibold text-[#8E6620]">blanco</strong> exclusivamente
+                    para la cumpleañera.
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-[#7D6547]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF8] px-3 py-1">
+                      <span className="h-3 w-3 rounded-full border border-[#D4AF37] bg-gradient-to-br from-[#E7CB7F] to-[#B78A2E]" />
+                      Dorado (Reservado)
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF8] px-3 py-1">
+                      <span className="h-3 w-3 rounded-full border border-[#D9CEB8] bg-[#FFFFFF]" />
+                      Blanco (Reservado)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={90}>
+              <div className="glass-ivory rounded-[30px] px-6 py-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-gradient-to-br from-[#FFFDF8] to-[#F3E5C5] text-[#9E7628] shadow-sm">
+                  <Gift className="h-5 w-5" />
+                </div>
+
+                <p className="mt-4 text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                  Presentes
+                </p>
+                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">
+                  Mesa de Regalos
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#5C4936]">
+                  Tu presencia es mi mejor regalo; si deseas tener un detalle especial, contaremos
+                  con un espacio para presentes en el local.
+                </p>
+              </div>
+            </Reveal>
+          </section>
+
+          {/* --------------------------------------------------------
+              8. GALERÍA DE RECUERDOS (AUTO-RENDER WHEN PHOTOS EXIST)
+             -------------------------------------------------------- */}
+          {photos.length > 0 && (
+            <section className="relative z-10 px-5 py-6 text-center">
+              <Reveal>
+                <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                  Momentos especiales
+                </p>
+                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">
+                  Galería de Recuerdos
+                </h2>
+
+                <div className="mt-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-3">
+                  {photos.map((src, index) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setLightboxPhoto(src)}
+                      className="w-[74%] shrink-0 snap-center overflow-hidden rounded-[24px] border border-[#C8A04A]/35 bg-[#FFFDF8] p-2 shadow-md transition active:scale-98"
+                    >
+                      <img
+                        src={src}
+                        alt={`Recuerdo ${index + 1} de Juana`}
+                        loading="lazy"
+                        className="aspect-[4/5] w-full rounded-[18px] object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </Reveal>
             </section>
           )}
 
-          {/* CONFIRMACIÓN DE ASISTENCIA (WHATSAPP DE SU HIJA 988 288 855) */}
-          <section
-            id="confirmar"
-            className="mt-6 scroll-mt-6 rounded-[2rem] border border-[#DFC690] bg-gradient-to-b from-[#FAF3E4] to-[#FDFBF7] p-6 shadow-sm"
-          >
-            <div className="text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#9A7422]">
-                RSVP
-              </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#4A3B2C]">
-                Confirmar Asistencia
-              </h2>
-              <p className="mt-1 text-xs text-[#6E563B]">
-                Confirma tu asistencia enviando tus datos directo por WhatsApp.
-              </p>
-            </div>
-
-            <form onSubmit={handleRsvpSubmit} className="mt-5 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#5C4936]">
-                  Tu nombre y apellido
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  placeholder="Ej. María Torres"
-                  className="w-full rounded-xl border border-[#DFC690] bg-[#FDFBF7] px-3.5 py-2.5 text-sm text-[#4A3B2C] outline-none focus:border-[#B8892D]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setAttendance('asistire')}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
-                    attendance === 'asistire'
-                      ? 'border-[#B8892D] bg-[#B8892D] text-[#FDFBF7]'
-                      : 'border-[#DFC690] bg-[#FDFBF7] text-[#6E521A]'
-                  }`}
-                >
-                  Sí, asistiré
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAttendance('no')}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
-                    attendance === 'no'
-                      ? 'border-[#9A7422] bg-[#9A7422] text-[#FDFBF7]'
-                      : 'border-[#DFC690] bg-[#FDFBF7] text-[#6E521A]'
-                  }`}
-                >
-                  No podré asistir
-                </button>
-              </div>
-
-              {attendance === 'asistire' && (
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#5C4936]">
-                    Cantidad de personas
-                  </label>
-                  <select
-                    value={guestCount}
-                    onChange={(e) => setGuestCount(e.target.value)}
-                    className="w-full rounded-xl border border-[#DFC690] bg-[#FDFBF7] px-3.5 py-2.5 text-sm text-[#4A3B2C] outline-none focus:border-[#B8892D]"
-                  >
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <option key={n} value={String(n)}>
-                        {n} {n === 1 ? 'persona' : 'personas'}
-                      </option>
-                    ))}
-                  </select>
+          {/* --------------------------------------------------------
+              9. CONFIRMAR ASISTENCIA (REACT 19 useActionState + CONFETTI)
+             -------------------------------------------------------- */}
+          <section id="confirmar" ref={rsvpSectionRef} className="relative z-10 px-5 py-6">
+            <Reveal>
+              <div className="glass-ivory rounded-[30px] px-6 py-8">
+                <div className="text-center">
+                  <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
+                    RSVP
+                  </p>
+                  <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">
+                    Confirmar Asistencia
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-[#7A654B]">
+                    Confirma tu asistencia enviando tus datos directamente por WhatsApp.
+                  </p>
                 </div>
-              )}
 
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#5C4936]">
-                  Mensaje para Juana (opcional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={wishMessage}
-                  onChange={(e) => setWishMessage(e.target.value)}
-                  placeholder="Escribe un saludo o buen deseo..."
-                  className="w-full rounded-xl border border-[#DFC690] bg-[#FDFBF7] px-3.5 py-2 text-sm text-[#4A3B2C] outline-none focus:border-[#B8892D]"
-                />
+                {optimisticSummary ? (
+                  <div className="mt-6 rounded-2xl border border-[#C8A04A]/40 bg-[#FFFDF8] p-6 text-center shadow-sm">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F5E8C8] text-[#9A7120]">
+                      <CheckCircle2 className="h-6 w-6" />
+                    </div>
+                    <h3 className="font-serif-editorial mt-3 text-2xl text-[#4A3B2C]">
+                      ¡Gracias, {optimisticSummary.guestName}!
+                    </h3>
+                    <p className="mt-1.5 text-sm text-[#6B563E]">
+                      {optimisticSummary.status === 'si'
+                        ? `Hemos preparado tu confirmación para ${optimisticSummary.count} ${
+                            optimisticSummary.count === 1 ? 'persona' : 'personas'
+                          }.`
+                        : 'Gracias por avisarnos con anticipación.'}
+                    </p>
+                    {rsvpState.whatsappUrl && (
+                      <a
+                        href={rsvpState.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-gold-luxury mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-[#FFFDF9] uppercase"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>Abrir WhatsApp ahora</span>
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <form action={handleFormAction} className="mt-6 space-y-4">
+                    <input type="hidden" name="attendance" value={attendance} />
+                    <input type="hidden" name="guests" value={guests} />
+
+                    <div>
+                      <label
+                        htmlFor="guestName"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-[#6E563A]"
+                      >
+                        Tu nombre y apellido
+                      </label>
+                      <input
+                        id="guestName"
+                        name="guestName"
+                        type="text"
+                        required
+                        placeholder="Ej. María Torres"
+                        className="w-full rounded-2xl border border-[#C8A04A]/35 bg-[#FFFDF9] px-4 py-3.5 text-sm text-[#4A3B2C] placeholder:text-[#B09B80] focus:border-[#C8A04A] focus:outline-none focus:ring-2 focus:ring-[#C8A04A]/20"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setAttendance('si')}
+                        className={`rounded-2xl border px-4 py-3 text-xs font-semibold transition ${
+                          attendance === 'si'
+                            ? 'border-[#B98E38] bg-gradient-to-r from-[#B88C32] to-[#CFA64A] text-[#FFFDF9] shadow-md'
+                            : 'border-[#C8A04A]/35 bg-[#FFFDF8] text-[#6E563A]'
+                        }`}
+                      >
+                        Sí, asistiré
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAttendance('no')}
+                        className={`rounded-2xl border px-4 py-3 text-xs font-semibold transition ${
+                          attendance === 'no'
+                            ? 'border-[#B98E38] bg-[#EDE2CE] text-[#5A442B]'
+                            : 'border-[#C8A04A]/35 bg-[#FFFDF8] text-[#6E563A]'
+                        }`}
+                      >
+                        No podré asistir
+                      </button>
+                    </div>
+
+                    {attendance === 'si' && (
+                      <div className="flex items-center justify-between rounded-2xl border border-[#C8A04A]/30 bg-[#FFFDF9] px-4 py-3">
+                        <span className="text-xs font-semibold text-[#6E563A]">
+                          Cantidad de personas
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setGuests((g) => Math.max(1, g - 1))}
+                            aria-label="Disminuir personas"
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-[#FAF3E6] text-[#7E5D21] transition active:scale-90"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-6 text-center font-serif-editorial text-lg font-semibold text-[#4A3B2C]">
+                            {guests}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setGuests((g) => Math.min(10, g + 1))}
+                            aria-label="Aumentar personas"
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-[#FAF3E6] text-[#7E5D21] transition active:scale-90"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label
+                        htmlFor="guestNote"
+                        className="mb-1.5 block text-xs font-semibold tracking-wide text-[#6E563A]"
+                      >
+                        Mensaje para Juana (opcional)
+                      </label>
+                      <textarea
+                        id="guestNote"
+                        name="guestNote"
+                        rows={2}
+                        placeholder="Escribe un saludo o buen deseo..."
+                        className="w-full resize-none rounded-2xl border border-[#C8A04A]/35 bg-[#FFFDF9] px-4 py-3 text-sm text-[#4A3B2C] placeholder:text-[#B09B80] focus:border-[#C8A04A] focus:outline-none focus:ring-2 focus:ring-[#C8A04A]/20"
+                      />
+                    </div>
+
+                    {rsvpState.error && (
+                      <p className="text-center text-xs font-medium text-[#A44A2A]">
+                        {rsvpState.error}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="btn-gold-luxury inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-xs font-semibold tracking-[0.18em] text-[#FFFDF9] uppercase disabled:opacity-60"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span>{isPending ? 'Enviando...' : 'Confirmar por WhatsApp'}</span>
+                    </button>
+                  </form>
+                )}
               </div>
-
-              <button
-                type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B8892D] via-[#D4AF37] to-[#B8892D] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-[#FDFBF7] shadow-md transition hover:opacity-95"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Confirmar por WhatsApp</span>
-              </button>
-            </form>
+            </Reveal>
           </section>
 
-          {/* CIERRE */}
-          <footer className="mt-8 text-center">
-            <Heart className="mx-auto h-5 w-5 text-[#C8A04A]" />
-            <p className="mt-2 font-script text-3xl text-[#B8892D]">Te espero</p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.2em] text-[#8A7358]">
-              Juana · Mis 50 Años
-            </p>
+          {/* --------------------------------------------------------
+              10. CLOSING SIGNATURE
+             -------------------------------------------------------- */}
+          <footer className="relative z-10 px-6 pb-8 pt-6 text-center">
+            <Reveal>
+              <Heart className="mx-auto h-5 w-5 text-[#C8A04A]" />
+              <p className="font-script-luxury text-gold-foil mt-2 text-5xl">Te espero</p>
+              <p className="mt-1 text-[11px] font-semibold tracking-[0.3em] text-[#8E7454] uppercase">
+                Juana · Mis 50 Años
+              </p>
+              <GoldFiligreeDivider className="my-5" />
+              <p className="text-[10px] tracking-[0.18em] text-[#A99273] uppercase">
+                Sábado 23 de Enero · 2027 · Lima
+              </p>
+              <div className="mt-6">
+                <a
+                  href={CYP_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/25 bg-[#FFFDF8]/80 px-3.5 py-1.5 text-[10px] tracking-[0.12em] text-[#8E7454] transition hover:border-[#C8A04A]/55 hover:text-[#6E5120]"
+                >
+                  <span>Elaborado por</span>
+                  <strong className="font-semibold text-[#9B7224]">CyP Invitaciones</strong>
+                </a>
+              </div>
+            </Reveal>
           </footer>
         </main>
       )}
 
-      {/* LIGHTBOX GALERÍA */}
+      {/* Lightbox modal for gallery photos */}
       {lightboxPhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3B2C]/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
           onClick={() => setLightboxPhoto(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3B2C]/80 p-5 backdrop-blur-sm"
         >
-          <div className="relative max-w-lg overflow-hidden rounded-3xl bg-[#FDFBF7] p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setLightboxPhoto(null)}
-              className="absolute right-4 top-4 rounded-full bg-[#FDFBF7]/90 p-2 text-[#4A3B2C] shadow"
-              aria-label="Cerrar foto"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <img src={lightboxPhoto} alt="Foto ampliada" className="max-h-[80vh] w-auto rounded-2xl object-contain" />
-          </div>
+          <button
+            type="button"
+            onClick={() => setLightboxPhoto(null)}
+            aria-label="Cerrar foto"
+            className="fixed right-5 top-5 rounded-full bg-[#FFFDF8] p-2.5 text-[#4A3B2C] shadow-lg"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightboxPhoto}
+            alt="Recuerdo ampliado de Juana"
+            className="max-h-[82vh] max-w-full rounded-3xl border-2 border-[#E4C983] object-contain shadow-2xl"
+          />
         </div>
       )}
     </div>
