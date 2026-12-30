@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import {
+  Calendar,
   CalendarPlus,
   Car,
   Check,
@@ -17,16 +18,19 @@ import {
   Music,
   Navigation,
   Plus,
+  Share2,
   Shirt,
   Sparkles,
   Volume2,
   VolumeX,
+  Wine,
   X,
 } from 'lucide-react';
 
 // Sábado 23 de enero de 2027, 9:30 p. m. hora Lima (UTC-5)
 const EVENT_TARGET_MS = Date.parse('2027-01-23T21:30:00-05:00');
-const ADDRESS_TEXT = 'Local de Recepciones Golden Twins, Av. José Granda 3174, San Martín de Porres, Lima';
+const ADDRESS_TEXT =
+  'Local de Recepciones Golden Twins, Av. José Granda 3174, San Martín de Porres, Lima';
 const MAPS_URL = 'https://maps.app.goo.gl/fbeqfGCj4bhm226B7';
 const WAZE_URL =
   'https://waze.com/ul?q=Local%20Golden%20Twins%20Av%20Jose%20Granda%203174%20San%20Martin%20de%20Porres%20Lima&navigate=yes';
@@ -39,8 +43,6 @@ const GCAL_URL =
   '&location=Local+Golden+Twins%2C+Av.+Jos%C3%A9+Granda+3174%2C+S.M.P.%2C+Lima' +
   '&details=Celebraci%C3%B3n+de+los+50+a%C3%B1os+de+Juana.+Vestimenta+Elegante+(reservar+dorado+y+blanco+para+la+cumplea%C3%B1era).';
 const RSVP_WHATSAPP = '51988288855';
-const MAPS_EMBED_URL =
-  'https://maps.google.com/maps?q=Av.%20Jos%C3%A9%20Granda%203174%2C%20San%20Mart%C3%ADn%20de%20Porres%2C%20Lima&t=&z=16&ie=UTF8&iwloc=&output=embed';
 const CYP_WHATSAPP_URL =
   'https://wa.me/51969277412?text=' +
   encodeURIComponent(
@@ -54,6 +56,14 @@ const AMBIENT_MOTES = [
   { left: '91%', top: '46%', size: 6, dur: '13s', delay: '0.8s' },
   { left: '14%', top: '72%', size: 6, dur: '15s', delay: '2.2s' },
   { left: '78%', top: '78%', size: 5, dur: '10s', delay: '4s' },
+];
+
+const DRESS_SUGGESTIONS = [
+  { name: 'Verde Esmeralda', hex: '#1E5A46', tip: 'Sofisticado y radiante bajo luces cálidas.' },
+  { name: 'Azul Noche', hex: '#1F3457', tip: 'Clásico de gala, ideal para noche.' },
+  { name: 'Vino Borgoña', hex: '#6B2235', tip: 'Elegante y cálido, contrasta hermoso con dorado.' },
+  { name: 'Rosa Palo', hex: '#C9979E', tip: 'Romántico, suave y súper fotogénico.' },
+  { name: 'Taupe', hex: '#8F7E6D', tip: 'Neutro fino que armoniza sin competir con el blanco.' },
 ];
 
 function getTimeLeft() {
@@ -75,7 +85,7 @@ function GoldFiligreeDivider({ className = '' }) {
         height="14"
         viewBox="0 0 26 14"
         fill="none"
-        className="text-[#C8A04A] shrink-0"
+        className="shrink-0 text-[#C8A04A]"
       >
         <path
           d="M13 1L16.2 7L13 13L9.8 7L13 1Z"
@@ -126,7 +136,7 @@ function Reveal({ children, delay = 0, className = '' }) {
   );
 }
 
-function launchGoldConfetti() {
+function launchGoldConfetti(burstY = 0.62, count = 56) {
   if (typeof window === 'undefined') return;
   const canvas = document.createElement('canvas');
   canvas.style.position = 'fixed';
@@ -149,12 +159,12 @@ function launchGoldConfetti() {
   ctx.scale(dpr, dpr);
 
   const colors = ['#D4AF37', '#F2DFB2', '#C59B43', '#FFFDF8', '#E5C478'];
-  const particles = Array.from({ length: 58 }, () => ({
+  const particles = Array.from({ length: count }, () => ({
     x: window.innerWidth * (0.2 + Math.random() * 0.6),
-    y: window.innerHeight * 0.62,
+    y: window.innerHeight * burstY,
     vx: (Math.random() - 0.5) * 9,
-    vy: -(Math.random() * 11 + 5),
-    size: Math.random() * 6 + 4,
+    vy: -(Math.random() * 11 + 4.5),
+    size: Math.random() * 6 + 3.5,
     rot: Math.random() * Math.PI * 2,
     vrot: (Math.random() - 0.5) * 0.25,
     color: colors[Math.floor(Math.random() * colors.length)],
@@ -172,7 +182,7 @@ function launchGoldConfetti() {
       p.vy += 0.24;
       p.vx *= 0.99;
       p.rot += p.vrot;
-      if (frame > 50) p.alpha = Math.max(0, p.alpha - 0.024);
+      if (frame > 48) p.alpha = Math.max(0, p.alpha - 0.025);
       if (p.alpha > 0.02 && p.y < window.innerHeight + 20) {
         alive = true;
         ctx.save();
@@ -199,17 +209,18 @@ export default function JuanaInvitationClient({
   hasMusic,
   photos,
 }) {
-  // Stages: 'cover' -> 'intro' -> 'main'
   const [stage, setStage] = useState('cover');
   const [introFading, setIntroFading] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [timeLeft, setTimeLeft] = useState(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
+  const [sharedLink, setSharedLink] = useState(false);
+  const [toasted, setToasted] = useState(false);
+  const [selectedColor, setSelectedColor] = useState(DRESS_SUGGESTIONS[0]);
   const [showFloatingRsvp, setShowFloatingRsvp] = useState(true);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
-  // RSVP interactive controls
   const [attendance, setAttendance] = useState('si');
   const [guests, setGuests] = useState(1);
   const [, startTransition] = useTransition();
@@ -219,63 +230,63 @@ export default function JuanaInvitationClient({
   const progressBarRef = useRef(null);
   const rsvpSectionRef = useRef(null);
 
-  // React 19 useActionState for zero-jank RSVP submission
-  const [rsvpState, submitRsvpAction, isPending] = useActionState(async (_prev, formData) => {
-    const guestName = String(formData.get('guestName') || '').trim();
-    const status = String(formData.get('attendance') || 'si');
-    const count = Number(formData.get('guests') || 1);
-    const note = String(formData.get('guestNote') || '').trim();
+  const [rsvpState, submitRsvpAction, isPending] = useActionState(
+    async (_prev, formData) => {
+      const guestName = String(formData.get('guestName') || '').trim();
+      const status = String(formData.get('attendance') || 'si');
+      const count = Number(formData.get('guests') || 1);
+      const note = String(formData.get('guestNote') || '').trim();
 
-    if (!guestName) {
-      return {
-        ok: false,
-        error: 'Por favor escribe tu nombre y apellido para confirmar.',
-        whatsappUrl: '',
-        summary: null,
-      };
-    }
-
-    const lines = [
-      'Hola, confirmo respecto a los 50 años de Juana (Sábado 23 de enero de 2027):',
-      `Nombre: ${guestName}`,
-      `Asistencia: ${status === 'si' ? 'Sí asistiré' : 'No podré asistir'}`,
-    ];
-    if (status === 'si') {
-      lines.push(`Cantidad de personas: ${count}`);
-    }
-    if (note) {
-      lines.push(`Mensaje: ${note}`);
-    }
-
-    const whatsappUrl = `https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(
-      lines.join('\n')
-    )}`;
-
-    if (typeof window !== 'undefined') {
-      if (status === 'si') {
-        launchGoldConfetti();
+      if (!guestName) {
+        return {
+          ok: false,
+          error: 'Por favor escribe tu nombre y apellido para confirmar.',
+          whatsappUrl: '',
+          summary: null,
+        };
       }
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    }
 
-    return {
-      ok: true,
-      error: '',
-      whatsappUrl,
-      summary: { guestName, status, count, note },
-    };
-  }, { ok: false, error: '', whatsappUrl: '', summary: null });
+      const lines = [
+        'Hola, confirmo respecto a los 50 años de Juana (Sábado 23 de enero de 2027):',
+        `Nombre: ${guestName}`,
+        `Asistencia: ${status === 'si' ? 'Sí asistiré' : 'No podré asistir'}`,
+      ];
+      if (status === 'si') {
+        lines.push(`Cantidad de personas: ${count}`);
+      }
+      if (note) {
+        lines.push(`Mensaje: ${note}`);
+      }
+
+      const whatsappUrl = `https://wa.me/${RSVP_WHATSAPP}?text=${encodeURIComponent(
+        lines.join('\n')
+      )}`;
+
+      if (typeof window !== 'undefined') {
+        if (status === 'si') {
+          launchGoldConfetti(0.62, 64);
+        }
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      return {
+        ok: true,
+        error: '',
+        whatsappUrl,
+        summary: { guestName, status, count, note },
+      };
+    },
+    { ok: false, error: '', whatsappUrl: '', summary: null }
+  );
 
   const [optimisticSummary, setOptimisticSummary] = useOptimistic(rsvpState.summary);
 
-  // Live countdown timer
   useEffect(() => {
     setTimeLeft(getTimeLeft());
     const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  // Smooth GPU scroll progress hairline
   useEffect(() => {
     if (stage !== 'main') return;
     let rafId = 0;
@@ -299,7 +310,6 @@ export default function JuanaInvitationClient({
     };
   }, [stage]);
 
-  // Hide floating RSVP pill when RSVP section is visible (zero overlap)
   useEffect(() => {
     if (stage !== 'main' || !rsvpSectionRef.current) return;
     const observer = new IntersectionObserver(
@@ -367,6 +377,30 @@ export default function JuanaInvitationClient({
     }
   };
 
+  const handleShare = async () => {
+    const shareData = {
+      title: 'Mis 50 Años · Juana — Cincuenta y Fabulosa',
+      text: 'Te invito a celebrar los 50 años de Juana este sábado 23 de enero de 2027 en Local Golden Twins.',
+      url: typeof window !== 'undefined' ? window.location.origin : 'https://juana-50-years.vercel.app',
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        setSharedLink(true);
+        setTimeout(() => setSharedLink(false), 2400);
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  };
+
+  const handleToastJuana = () => {
+    setToasted(true);
+    launchGoldConfetti(0.5, 42);
+  };
+
   const handleFormAction = (formData) => {
     const guestName = String(formData.get('guestName') || '').trim();
     if (guestName) {
@@ -382,7 +416,6 @@ export default function JuanaInvitationClient({
 
   return (
     <div className="relative min-h-screen text-[#4A3B2C]">
-      {/* Background music element */}
       {hasMusic && (
         <audio ref={audioRef} src="/media/musica.mp3" loop preload="auto" playsInline />
       )}
@@ -397,14 +430,12 @@ export default function JuanaInvitationClient({
             introFading ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          {/* Base cover image stays mounted underneath so there is NEVER a blank cream flash */}
           <img
             src="/media/portada-fallback.jpg"
             alt="Mis 50 Años — Juana · Cincuenta y fabulosa"
             className="absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* Preloaded intro doors video layered seamlessly over the cover */}
           {hasIntroVideo && (
             <video
               ref={introVideoRef}
@@ -417,19 +448,17 @@ export default function JuanaInvitationClient({
               onEnded={finishIntroSmoothly}
               onError={finishIntroSmoothly}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-                stage === 'intro' ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                stage === 'intro' ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             />
           )}
 
-          {/* Warm golden light bloom as intro finishes */}
           <div
             className={`pointer-events-none absolute inset-0 bg-[#FFF9EC] transition-opacity duration-500 ${
               introFading ? 'opacity-90' : 'opacity-0'
             }`}
           />
 
-          {/* Cover overlay CTA */}
           {stage === 'cover' && (
             <div className="relative z-10 flex h-full w-full max-w-md flex-col items-center justify-end px-6 pb-10 pt-8">
               <div className="w-full rounded-[28px] bg-gradient-to-t from-[#FDFBF7]/95 via-[#FDFBF7]/85 to-transparent px-5 pb-4 pt-8 text-center backdrop-blur-[2px]">
@@ -456,7 +485,6 @@ export default function JuanaInvitationClient({
             </div>
           )}
 
-          {/* Skip button during intro doors */}
           {stage === 'intro' && (
             <button
               type="button"
@@ -471,7 +499,7 @@ export default function JuanaInvitationClient({
       )}
 
       {/* ============================================================
-          STAGE 3: ULTRA-FLUID LUXURY EDITORIAL INVITATION
+          STAGE 3: BOUTIQUE INTERACTIVE LUXURY INVITATION
          ============================================================ */}
       {stage === 'main' && (
         <main className="relative mx-auto min-h-screen max-w-lg overflow-hidden pb-28">
@@ -502,13 +530,13 @@ export default function JuanaInvitationClient({
             ))}
           </div>
 
-          {/* Sleek top-right floating music disc (never covers reading area) */}
+          {/* Top-right compact interactive music pill with song name */}
           {hasMusic && (
             <button
               type="button"
               onClick={toggleMusic}
               aria-label={musicPlaying ? 'Pausar música' : 'Reproducir música'}
-              className="fixed right-4 top-4 z-40 flex items-center gap-2 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8]/90 px-3.5 py-2 text-[#7A5B22] shadow-[0_8px_24px_-8px_rgba(126,94,34,0.35)] backdrop-blur-md transition active:scale-95"
+              className="fixed right-4 top-4 z-40 flex items-center gap-2 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8]/92 px-3.5 py-2 text-[#7A5B22] shadow-[0_8px_24px_-8px_rgba(126,94,34,0.35)] backdrop-blur-md transition active:scale-95"
             >
               {musicPlaying ? (
                 <>
@@ -517,18 +545,24 @@ export default function JuanaInvitationClient({
                     <span className="eq-bar-2 h-full w-[2.5px] origin-bottom rounded-full bg-[#B58932]" />
                     <span className="eq-bar-3 h-full w-[2.5px] origin-bottom rounded-full bg-[#D8B460]" />
                   </span>
+                  <span className="max-w-[110px] truncate text-[10px] font-semibold tracking-wide text-[#7E5D22]">
+                    A Thousand Years
+                  </span>
                   <Volume2 className="h-3.5 w-3.5 text-[#A47A27]" />
                 </>
               ) : (
                 <>
                   <Music className="h-3.5 w-3.5 text-[#9C7830]" />
+                  <span className="text-[10px] font-semibold tracking-wide text-[#8B6B32]">
+                    Música
+                  </span>
                   <VolumeX className="h-3.5 w-3.5 text-[#9C7830]/75" />
                 </>
               )}
             </button>
           )}
 
-          {/* Smart bottom-right RSVP pill — automatically fades out when RSVP is on screen */}
+          {/* Smart bottom-right RSVP pill */}
           <a
             href="#confirmar"
             className={`btn-gold-luxury fixed bottom-5 right-4 z-40 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-[#FFFDF9] uppercase transition-all duration-300 ${
@@ -542,11 +576,10 @@ export default function JuanaInvitationClient({
           </a>
 
           {/* --------------------------------------------------------
-              1. GRAND EDITORIAL HERO (NO DUPLICATE BALLOON POSTER)
+              1. GRAND EDITORIAL HERO + INTERACTIVE QUICK-ACTION DOCK
              -------------------------------------------------------- */}
-          <header className="relative z-10 px-5 pb-10 pt-14 text-center">
+          <header className="relative z-10 px-5 pb-8 pt-16 text-center">
             <Reveal>
-              {/* Sculpted 50 Monogram Crest */}
               <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center">
                 <span
                   className="animate-pulse-halo absolute inset-0 rounded-full border border-[#C8A04A]/45 bg-[#F7EEDB]/60"
@@ -571,26 +604,69 @@ export default function JuanaInvitationClient({
                 Cincuenta y fabulosa
               </p>
 
-              <GoldFiligreeDivider className="my-6" />
-
-              {/* Bespoke luxury envelope art showcase */}
-              <div className="mx-auto overflow-hidden rounded-[26px] border border-[#C8A04A]/35 bg-[#FFFDF8] p-2 shadow-[0_22px_50px_-24px_rgba(126,94,34,0.35)]">
-                <div className="overflow-hidden rounded-[20px]">
-                  <img
-                    src="/og-portada.jpg?v=3"
-                    alt="Sobre elegante de invitación — Mis 50 Años, Juana"
-                    className="h-auto w-full object-cover"
-                  />
-                </div>
-              </div>
+              <GoldFiligreeDivider className="my-5" />
 
               {/* Date strip */}
-              <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF9]/85 px-5 py-2 text-xs font-medium tracking-[0.16em] text-[#6B5232] uppercase shadow-sm">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF9]/90 px-5 py-2 text-xs font-medium tracking-[0.16em] text-[#6B5232] uppercase shadow-sm">
                 <span>Sábado 23 de Enero</span>
                 <span className="text-[#C8A04A]">•</span>
                 <span>2027</span>
                 <span className="text-[#C8A04A]">•</span>
                 <span>9:30 p. m.</span>
+              </div>
+
+              {/* INTERACTIVE QUICK-ACTION DOCK RIGHT AT THE TOP */}
+              <nav
+                aria-label="Accesos rápidos de la invitación"
+                className="mt-6 grid grid-cols-4 gap-2"
+              >
+                {[
+                  { href: '#fecha', label: 'Fecha', Icon: Calendar },
+                  { href: '#ubicacion', label: 'Lugar', Icon: MapPin },
+                  { href: '#itinerario', label: 'Programa', Icon: Clock },
+                  { href: '#confirmar', label: 'Confirmar', Icon: CheckCircle2 },
+                ].map(({ href, label, Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="glass-ivory flex flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-[#7A5920] transition hover:border-[#C8A04A]/65 hover:bg-[#FFFDF8] active:scale-95"
+                  >
+                    <Icon className="h-4 w-4 text-[#B88C32]" />
+                    <span className="text-[10px] font-semibold tracking-[0.1em] uppercase">
+                      {label}
+                    </span>
+                  </a>
+                ))}
+              </nav>
+
+              {/* Secondary interactive share button */}
+              <div className="mt-3.5 flex items-center justify-center gap-2.5">
+                <a
+                  href={GCAL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8]/90 px-4 py-2 text-[11px] font-semibold tracking-wide text-[#7E5D22] shadow-sm transition hover:bg-[#FAF1DE] active:scale-95"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5 text-[#B98E38]" />
+                  <span>Agendar</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/40 bg-[#FFFDF8]/90 px-4 py-2 text-[11px] font-semibold tracking-wide text-[#7E5D22] shadow-sm transition hover:bg-[#FAF1DE] active:scale-95"
+                >
+                  {sharedLink ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#8E6A26]" />
+                      <span>Enlace copiado</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-3.5 w-3.5 text-[#B98E38]" />
+                      <span>Compartir</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               <div className="mt-7 flex flex-col items-center gap-1 text-[10px] font-medium tracking-[0.24em] text-[#9A805B] uppercase">
@@ -601,13 +677,13 @@ export default function JuanaInvitationClient({
           </header>
 
           {/* --------------------------------------------------------
-              2. DEDICATORIA & ANFITRIONES
+              2. DEDICATORIA, ANFITRIONES & BRINDIS INTERACTIVO
              -------------------------------------------------------- */}
           <section className="relative z-10 px-5 py-6">
             <Reveal>
               <div className="glass-ivory relative overflow-hidden rounded-[30px] px-7 py-9 text-center">
                 <span
-                  className="font-serif-editorial pointer-events-none absolute left-5 top-2 text-7xl leading-none text-[#C8A04A]/18 select-none"
+                  className="font-serif-editorial pointer-events-none absolute left-5 top-2 select-none text-7xl leading-none text-[#C8A04A]/18"
                   aria-hidden="true"
                 >
                   “
@@ -634,6 +710,26 @@ export default function JuanaInvitationClient({
                     años.
                   </p>
                 </div>
+
+                {/* Interactive Champagne Toast Button */}
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={handleToastJuana}
+                    className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-semibold tracking-wide transition active:scale-95 ${
+                      toasted
+                        ? 'border-[#C8A04A]/65 bg-[#FAF0D7] text-[#845E1A]'
+                        : 'border-[#C8A04A]/45 bg-[#FFFDF8] text-[#7A5920] hover:bg-[#FAF1DE]'
+                    }`}
+                  >
+                    <Wine className="h-4 w-4 text-[#B98E38]" />
+                    <span>
+                      {toasted
+                        ? '¡Salud por los 50 años de Juana!'
+                        : 'Toca para brindar por Juana'}
+                    </span>
+                  </button>
+                </div>
               </div>
             </Reveal>
           </section>
@@ -641,7 +737,7 @@ export default function JuanaInvitationClient({
           {/* --------------------------------------------------------
               3. CUENTA REGRESIVA (CHAMPAGNE GLASS TILES)
              -------------------------------------------------------- */}
-          <section className="relative z-10 px-5 py-6 text-center">
+          <section id="fecha" className="relative z-10 px-5 py-6 text-center">
             <Reveal>
               <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
                 Falta muy poco
@@ -690,7 +786,7 @@ export default function JuanaInvitationClient({
           </section>
 
           {/* --------------------------------------------------------
-              4. RESERVA LA FECHA — CALENDARIO LIMPIO ENERO 2027
+              4. RESERVA LA FECHA — VIDEO LIMPIO DEL CALENDARIO ENERO 2027
              -------------------------------------------------------- */}
           <section className="relative z-10 px-5 py-6 text-center">
             <Reveal>
@@ -698,26 +794,30 @@ export default function JuanaInvitationClient({
                 <p className="text-[11px] font-semibold tracking-[0.28em] text-[#9E782F] uppercase">
                   Reserva la fecha
                 </p>
-                <h2 className="font-serif-editorial mt-1 text-3xl text-[#4A3B2C]">Enero 2027</h2>
+                <h2 className="font-serif-editorial text-gold-foil mt-1 text-3xl font-semibold">
+                  Enero 2027
+                </h2>
 
-                <div className="relative mx-auto mt-5 max-w-[340px] overflow-hidden rounded-[22px] border border-[#C8A04A]/35 bg-[#FBF7F0] shadow-[0_18px_40px_-20px_rgba(126,94,34,0.3)]">
-                  {hasCalendarVideo ? (
-                    <video
-                      src="/media/calendario-enero-2027.mp4"
-                      poster="/media/calendario-fallback.jpg"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="block h-auto w-full"
-                    />
-                  ) : (
-                    <img
-                      src="/media/calendario-fallback.jpg"
-                      alt="Calendario Enero 2027 con el sábado 23 encerrado en dorado"
-                      className="block h-auto w-full"
-                    />
-                  )}
+                <div className="relative mx-auto mt-5 max-w-[340px] overflow-hidden rounded-[24px] border border-[#C8A04A]/40 bg-[#FBF7F0] p-1.5 shadow-[0_18px_40px_-20px_rgba(126,94,34,0.32)]">
+                  <div className="overflow-hidden rounded-[18px]">
+                    {hasCalendarVideo ? (
+                      <video
+                        src="/media/calendario-enero-2027.mp4"
+                        poster="/media/calendario-fallback.jpg"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="block h-auto w-full"
+                      />
+                    ) : (
+                      <img
+                        src="/media/calendario-fallback.jpg"
+                        alt="Calendario Enero 2027 con el sábado 23 encerrado en dorado"
+                        className="block h-auto w-full"
+                      />
+                    )}
+                  </div>
                 </div>
 
                 <a
@@ -734,9 +834,9 @@ export default function JuanaInvitationClient({
           </section>
 
           {/* --------------------------------------------------------
-              5. RECEPCIÓN & CÓMO LLEGAR (LOCAL GOLDEN TWINS)
+              5. RECEPCIÓN — ILUSTRACIÓN ACUARELA SALÓN GOLDEN TWINS
              -------------------------------------------------------- */}
-          <section className="relative z-10 px-5 py-6 text-center">
+          <section id="ubicacion" className="relative z-10 px-5 py-6 text-center">
             <Reveal>
               <div className="glass-ivory rounded-[30px] px-6 py-8">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A04A]/45 bg-gradient-to-br from-[#FFFDF8] to-[#F3E5C5] text-[#9E7628] shadow-sm">
@@ -756,17 +856,26 @@ export default function JuanaInvitationClient({
                   Sábado 23 de enero de 2027 · 9:30 p. m.
                 </p>
 
-                {/* Mapa interactivo de Google Maps */}
-                <div className="mt-5 overflow-hidden rounded-[22px] border border-[#C8A04A]/35 bg-[#F7F1E6] shadow-inner">
-                  <iframe
-                    title="Mapa de Local Golden Twins — Av. José Granda 3174, San Martín de Porres"
-                    src={MAPS_EMBED_URL}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-52 w-full border-0"
-                    allowFullScreen
-                  />
-                </div>
+                {/* Ilustración de lujo del salón de recepción (clic directo a Google Maps) */}
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Ver ubicación de Local Golden Twins en Google Maps"
+                  className="group relative mt-5 block overflow-hidden rounded-[24px] border border-[#C8A04A]/40 bg-[#FFFDF8] p-1.5 shadow-[0_18px_40px_-22px_rgba(126,94,34,0.35)] transition hover:border-[#C8A04A]/70 active:scale-[0.99]"
+                >
+                  <div className="relative overflow-hidden rounded-[18px]">
+                    <img
+                      src="/media/recepcion-salon.jpg"
+                      alt="Salón de recepciones Golden Twins en acuarela blanca y dorada"
+                      loading="lazy"
+                      className="block h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#C8A04A]/45 bg-[#FFFDF8]/92 px-3.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#7D5B20] uppercase shadow-sm backdrop-blur-sm">
+                      Tocar para ver en Google Maps
+                    </span>
+                  </div>
+                </a>
 
                 <div className="mt-5 flex flex-col gap-2.5">
                   <a
@@ -826,7 +935,7 @@ export default function JuanaInvitationClient({
           {/* --------------------------------------------------------
               6. PROGRAMA DE LA NOCHE (ILLUMINATED VERTICAL TIMELINE)
              -------------------------------------------------------- */}
-          <section className="relative z-10 px-5 py-6">
+          <section id="itinerario" className="relative z-10 px-5 py-6">
             <Reveal>
               <div className="glass-ivory rounded-[30px] px-6 py-8">
                 <div className="text-center">
@@ -837,7 +946,6 @@ export default function JuanaInvitationClient({
                 </div>
 
                 <div className="relative mt-7 pl-9">
-                  {/* Vertical golden thread */}
                   <div
                     className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-gradient-to-b from-[#D9B664] via-[#C8A04A] to-[#D9B664]/30"
                     aria-hidden="true"
@@ -881,7 +989,7 @@ export default function JuanaInvitationClient({
           </section>
 
           {/* --------------------------------------------------------
-              7. CÓDIGO DE VESTIMENTA & MESA DE REGALOS
+              7. CÓDIGO DE VESTIMENTA (CON PALETA INTERACTIVA) & REGALOS
              -------------------------------------------------------- */}
           <section className="relative z-10 space-y-5 px-5 py-6 text-center">
             <Reveal>
@@ -902,7 +1010,7 @@ export default function JuanaInvitationClient({
                     <strong className="font-semibold text-[#8E6620]">blanco</strong> exclusivamente
                     para la cumpleañera.
                   </p>
-                  <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-[#7D6547]">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#7D6547]">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A04A]/35 bg-[#FFFDF8] px-3 py-1">
                       <span className="h-3 w-3 rounded-full border border-[#D4AF37] bg-gradient-to-br from-[#E7CB7F] to-[#B78A2E]" />
                       Dorado (Reservado)
@@ -912,6 +1020,36 @@ export default function JuanaInvitationClient({
                       Blanco (Reservado)
                     </span>
                   </div>
+                </div>
+
+                {/* Paleta interactiva sugerida para invitados */}
+                <div className="mt-5">
+                  <p className="text-[10px] font-semibold tracking-[0.22em] text-[#9A7A42] uppercase">
+                    Tonos sugeridos para invitados
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    {DRESS_SUGGESTIONS.map((c) => {
+                      const active = selectedColor.name === c.name;
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => setSelectedColor(c)}
+                          aria-label={`Ver sugerencia de color ${c.name}`}
+                          className={`h-8 w-8 rounded-full border-2 transition ${
+                            active
+                              ? 'scale-110 border-[#C8A04A] ring-2 ring-[#C8A04A]/35'
+                              : 'border-[#FFFDF8] shadow-sm hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2.5 text-xs text-[#6F5940]">
+                    <strong className="font-semibold text-[#5B452C]">{selectedColor.name}:</strong>{' '}
+                    {selectedColor.tip}
+                  </p>
                 </div>
               </div>
             </Reveal>
@@ -955,7 +1093,7 @@ export default function JuanaInvitationClient({
                       key={src}
                       type="button"
                       onClick={() => setLightboxPhoto(src)}
-                      className="w-[74%] shrink-0 snap-center overflow-hidden rounded-[24px] border border-[#C8A04A]/35 bg-[#FFFDF8] p-2 shadow-md transition active:scale-98"
+                      className="w-[74%] shrink-0 snap-center overflow-hidden rounded-[24px] border border-[#C8A04A]/35 bg-[#FFFDF8] p-2 shadow-md transition active:scale-[0.98]"
                     >
                       <img
                         src={src}
@@ -1128,7 +1266,7 @@ export default function JuanaInvitationClient({
           </section>
 
           {/* --------------------------------------------------------
-              10. CLOSING SIGNATURE
+              10. CLOSING SIGNATURE + DISCREET CYP INVITACIONES CREDIT
              -------------------------------------------------------- */}
           <footer className="relative z-10 px-6 pb-8 pt-6 text-center">
             <Reveal>

@@ -181,6 +181,55 @@
   animation: bounceSoft 2.1s ease-in-out infinite;
 }
 
+
+/* Hand-drawn gold circle loop around day 23 */
+@keyframes drawGoldCircle {
+  0% {
+    stroke-dashoffset: 175;
+    opacity: 0.2;
+  }
+  8% {
+    opacity: 1;
+  }
+  42% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 175;
+    opacity: 0;
+  }
+}
+
+@keyframes sparkleDay23 {
+  0%, 36%, 92%, 100% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  46%, 76% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+.gold-circle-stroke {
+  stroke-dasharray: 175;
+  stroke-dashoffset: 175;
+  animation: drawGoldCircle 3.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+.day23-glow {
+  animation: sparkleDay23 3.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-item {
     opacity: 1;
