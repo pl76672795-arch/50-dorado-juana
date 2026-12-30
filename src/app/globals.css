@@ -22,15 +22,15 @@
 
 /* Typography helpers */
 .font-serif-editorial {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 .font-script-luxury {
-  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-family: 'Great Vibes', cursive;
 }
 
 .font-sans-clean {
-  font-family: Arial, system-ui, -apple-system, sans-serif;
+  font-family: 'Montserrat', system-ui, sans-serif;
 }
 
 /* Metallic champagne-gold foil gradient text */
