@@ -657,42 +657,27 @@ export default function JuanaInvitationClient({
                 aria-hidden="true"
               />
 
-              {/* Rotating filigree crest + 50 medallion */}
+              {/* Sculptural 3D metallic gold 50 crest emblem */}
               <div
-                className="hero-stagger relative mx-auto mb-5 flex h-24 w-24 items-center justify-center"
+                className="hero-stagger relative mx-auto -mt-2 mb-2 flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40"
                 style={{ animationDelay: '0ms' }}
               >
-                <svg
-                  viewBox="0 0 100 100"
-                  className="animate-spin-luxury absolute inset-0 h-full w-full text-[#C8A04A]/55"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="46"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    strokeDasharray="3 5"
-                  />
-                </svg>
                 <span
-                  className="animate-pulse-halo absolute inset-2 rounded-full border border-[#B88B2E]/50 bg-[#F7EEDB]/75"
+                  className="animate-pulse-halo pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(230,195,100,0.28)_0%,rgba(230,195,100,0)_72%)]"
                   aria-hidden="true"
                 />
-                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#B88B2E]/80 bg-gradient-to-br from-[#FFFDF9] via-[#FAF0DA] to-[#ECD9AF] shadow-inner">
-                  <span className="font-serif-editorial text-2xl font-bold tracking-tight text-[#734D0B]">
-                    50
-                  </span>
-                </div>
+                <img
+                  src="/media/emblema-50.png"
+                  alt="Emblema dorado 50 años"
+                  className="relative h-full w-full object-contain drop-shadow-[0_6px_14px_rgba(115,77,11,0.22)]"
+                />
               </div>
 
               <p
-                className="hero-stagger text-xs font-bold tracking-[0.34em] text-[#734D0B] uppercase"
+                className="hero-stagger text-[11px] font-bold tracking-[0.34em] text-[#734D0B] uppercase"
                 style={{ animationDelay: '100ms' }}
               >
-                Mis 50 Años
+                Celebrando a
               </p>
 
               {/* Generous px-8 py-2 prevents Great Vibes 'J' from EVER clipping */}
@@ -735,10 +720,10 @@ export default function JuanaInvitationClient({
                   <a
                     key={href}
                     href={href}
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#C8A04A]/40 bg-[#FFFDF9]/95 px-2 py-3 text-[#4A3210] shadow-sm transition hover:border-[#B88B2E] active:scale-95"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#C8A04A]/40 bg-[#FFFDF9]/95 px-1 py-2.5 text-[#4A3210] shadow-sm transition hover:border-[#B88B2E] active:scale-95"
                   >
                     <Icon className="h-4 w-4 text-[#966a16]" />
-                    <span className="text-[10px] font-bold tracking-[0.06em] uppercase">
+                    <span className="text-[9px] font-bold tracking-[0.04em] uppercase">
                       {label}
                     </span>
                   </a>
