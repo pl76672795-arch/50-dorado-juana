@@ -270,7 +270,7 @@ export default function JuanaInvitationClient({
         `Asistencia: ${status === 'si' ? 'Sí asistiré' : 'No podré asistir'}`,
       ];
       if (status === 'si') {
-        lines.push(`Cantidad de personas: ${count} (máximo ${MAX_GUESTS})`);
+        lines.push(`Cantidad de personas: ${count}`);
       }
       if (note) {
         lines.push(`Mensaje: ${note}`);
@@ -796,8 +796,7 @@ export default function JuanaInvitationClient({
                 Con todo cariño
               </p>
               <p className="mx-auto mt-2 max-w-sm text-[15px] font-bold leading-relaxed text-[#241910]">
-                Papá, esposo e hija se complacen en invitarlos a la celebración de los 50 años de
-                Juana.
+                Papá, esposo e hija se complacen en invitarlos a la celebración de los 50 años.
               </p>
 
               <div className="mt-6">
@@ -1025,9 +1024,6 @@ export default function JuanaInvitationClient({
                   <p className="mt-2 text-xs font-semibold leading-relaxed text-[#42301E]">
                     Confirma tu asistencia enviando tus datos directamente por WhatsApp.
                   </p>
-                  <p className="mt-2 inline-flex items-center rounded-full border border-[#B88B2E]/50 bg-[#FAF2E1] px-3.5 py-1 text-[11px] font-bold text-[#6E4909]">
-                    Reserva habilitada hasta {MAX_GUESTS} personas por invitación
-                  </p>
                 </div>
 
                 {optimisticSummary ? (
@@ -1110,9 +1106,6 @@ export default function JuanaInvitationClient({
                           <span className="block text-xs font-bold text-[#3B2917]">
                             Cantidad de personas
                           </span>
-                          <span className="text-[11px] font-bold text-[#734D0B]">
-                            Tope máximo: {MAX_GUESTS} personas
-                          </span>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
@@ -1191,9 +1184,6 @@ export default function JuanaInvitationClient({
               <h2 className="font-serif-editorial text-gold-foil mt-1 text-4xl font-bold">
                 Elegante
               </h2>
-              <p className="mt-1 text-xs font-bold tracking-[0.18em] text-[#42301E] uppercase">
-                Traje formal y vestido de gala
-              </p>
 
               <div className="mt-5 overflow-hidden rounded-[26px] border-2 border-[#C8A04A]/50 bg-[#FFFDF8] p-2 shadow-[0_18px_40px_-20px_rgba(108,76,22,0.34)]">
                 <img
